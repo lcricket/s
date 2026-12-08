@@ -50,12 +50,14 @@
         .bat-stats .runs { font-weight: 700; font-size: 24px; text-align: right; color: #fff; line-height: 1; }
         .bat-stats .balls { font-size: 21px; color: #a1a3cc; line-height: 1; }
 
-        .rates-target-box { flex: 0 1 auto; max-width: 280px; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 12px; background: rgba(0, 0, 0, 0.4); padding: 0 15px; border-left: 1px solid rgba(255, 255, 255, 0.1); border-right: 1px solid rgba(255, 255, 255, 0.1); }
-        .target-text { font-size: 10px; color: #ffcc00; white-space: normal; line-height: 1.15; margin: 0; text-transform: uppercase; font-weight: 700; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .rates-target-box { flex: 0 1 auto; width: 220px; max-width: 280px; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 12px; background: rgba(0, 0, 0, 0.4); padding: 0 15px; border-left: 1px solid rgba(255, 255, 255, 0.1); border-right: 1px solid rgba(255, 255, 255, 0.1); position: relative; }
+        .rate-cycle-slot { display: flex; align-items: center; justify-content: center; width: 100%; opacity: 1; transition: opacity 0.25s ease; }
+        .rate-cycle-slot.fade-out { opacity: 0; }
+        .target-text { font-size: 15px; color: #ffcc00; white-space: normal; line-height: 1.15; margin: 0; text-transform: uppercase; font-weight: 700; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .toss-inline-tag { display: block; font-size: 11px; color: #00ff88; font-weight: 600; margin-top: 2px; text-transform: none; }
         .rates-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; flex-shrink: 0; }
-        .rate-badge { background: transparent; border: none; padding: 0; margin: 0; font-size: 15px; font-weight: 800; border-radius: 0; line-height: 1.1; }
-        #crrBadge { color: #00d2ff; font-size: 10px; } 
+        .rate-badge { background: transparent; border: none; padding: 0; margin: 0; font-size: 20px; font-weight: 800; border-radius: 0; line-height: 1.1; }
+        #crrBadge { color: #00d2ff; } 
         #rrrBadge { color: #f95e26; } 
 
         .bowler-box { flex: 1 1 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; gap: 10px; overflow: hidden; min-width: 200px; }
@@ -278,10 +280,14 @@
             </div>
         </div>
         <div class="rates-target-box">
-            <div id="targetText" class="target-text">Match starts soon...</div>
-            <div class="rates-row">
-                <span id="crrBadge" class="rate-badge" style="display: none;">CRR: 0.00</span>
-                <span id="rrrBadge" class="rate-badge" style="display: none;">RRR: 0.00</span>
+            <div id="targetSlot" class="rate-cycle-slot">
+                <div id="targetText" class="target-text">Match starts soon...</div>
+            </div>
+            <div id="ratesSlot" class="rate-cycle-slot" style="display: none;">
+                <div class="rates-row">
+                    <span id="crrBadge" class="rate-badge" style="display: none;">CRR: 0.00</span>
+                    <span id="rrrBadge" class="rate-badge" style="display: none;">RRR: 0.00</span>
+                </div>
             </div>
         </div>
         <div class="bowler-box">
@@ -322,6 +328,45 @@
         let wormChartInstance = null;
         let currentTeamsValid = false;
         let teamLogosMap = {}; // টিমের লোগো ক্যাশ
+
+        // --- SAME-TAB ROTATION FOR MATCH STARTS SOON & RUN RATES ---
+        let rateCycleMode = 'target'; // 'target' or 'rates'
+        let hasRatesToShow = false;
+
+        function applyRateCycleVisibility() {
+            const targetSlot = document.getElementById('targetSlot');
+            const ratesSlot = document.getElementById('ratesSlot');
+            if (!targetSlot || !ratesSlot) return;
+
+            if (!hasRatesToShow) {
+                targetSlot.style.display = 'flex';
+                targetSlot.classList.remove('fade-out');
+                ratesSlot.style.display = 'none';
+                ratesSlot.classList.remove('fade-out');
+                return;
+            }
+
+            const showRatesNow = (rateCycleMode === 'rates');
+            const incoming = showRatesNow ? ratesSlot : targetSlot;
+            const outgoing = showRatesNow ? targetSlot : ratesSlot;
+
+            outgoing.classList.add('fade-out');
+            setTimeout(() => {
+                outgoing.style.display = 'none';
+                outgoing.classList.remove('fade-out');
+
+                incoming.style.display = 'flex';
+                incoming.classList.add('fade-out');
+                void incoming.offsetWidth;
+                incoming.classList.remove('fade-out');
+            }, 220);
+        }
+
+        setInterval(() => {
+            if (!hasRatesToShow) return;
+            rateCycleMode = (rateCycleMode === 'target') ? 'rates' : 'target';
+            applyRateCycleVisibility();
+        }, 4000);
 
         // --- TEAM LOGO HELPER ---
         function normalizeTeamKey(name) {
@@ -965,12 +1010,22 @@
             let rrrBadge = document.getElementById('rrrBadge');
 
             if (data.target && (data.target.includes("Won") || data.target.includes("Tied") || data.target.includes("Ended"))) {
-                crrBadge.style.display = 'none'; rrrBadge.style.display = 'none';
+                crrBadge.style.display = 'none';
+                rrrBadge.style.display = 'none';
+                hasRatesToShow = false;
+                rateCycleMode = 'target';
             } else {
-                crrBadge.innerText = `CRR: ${rates.crr}`; crrBadge.style.display = 'inline-block';
-                if (rates.rrr !== null) { rrrBadge.innerText = `RRR: ${rates.rrr}`; rrrBadge.style.display = 'inline-block'; } 
-                else rrrBadge.style.display = 'none';
+                crrBadge.innerText = `CRR: ${rates.crr}`;
+                crrBadge.style.display = 'inline-block';
+                if (rates.rrr !== null) {
+                    rrrBadge.innerText = `RRR: ${rates.rrr}`;
+                    rrrBadge.style.display = 'inline-block';
+                } else {
+                    rrrBadge.style.display = 'none';
+                }
+                hasRatesToShow = true;
             }
+            applyRateCycleVisibility();
 
             const overContainer = document.getElementById('overBallsContainer'); 
             let ballsHtml = '';
@@ -1025,3 +1080,4 @@
     </script>
 </body>
 </html>
+
