@@ -646,87 +646,105 @@
         async function setupPointsTableListener(tourId) {
             if (!currentMatchUser) return;
 
+            const urlTourId = urlParams.get('t');
             const effectiveTourId = (tourId && tourId !== "null" && tourId !== "undefined" && String(tourId).trim() !== "")
                 ? String(tourId).trim()
-                : activeTourIdCache;
+                : ((urlTourId && urlTourId !== "null" && urlTourId !== "undefined") ? urlTourId.trim() : activeTourIdCache);
+
+            const tbody = document.getElementById('pointsTablePopupBody');
 
             if (!effectiveTourId) {
-                const tbody = document.getElementById('pointsTablePopupBody');
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ff4757; padding: 20px;">⚠️ No active tournament found.</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ff4757; padding: 20px;">⚠️ No active tournament found.</td></tr>`;
                 return;
             }
 
-            if (activeTourIdCache === effectiveTourId && activePointsRef) return; 
-            if (activePointsRef && activePointsListener) off(activePointsRef, 'value', activePointsListener);
-            
-            activeTourIdCache = effectiveTourId;
-            loadTournamentLogos(effectiveTourId);
-            activePointsRef = ref(db, `live_matches/${currentMatchUser}/tournaments_data/${effectiveTourId}/teams/`);
-            
-            activePointsListener = onValue(activePointsRef, async (snapshot) => {
-                let teams = snapshot.val() || {}; 
-                const tbody = document.getElementById('pointsTablePopupBody'); 
-                
-                try {
-                    const userRef = ref(db, 'usernames/' + currentMatchUser);
-                    const userSnap = await get(userRef);
-                    if (userSnap.exists()) {
-                        const uid = userSnap.val();
-                        const mainHubRef = ref(db, `users/${uid}/tournaments/${effectiveTourId}/teams`);
-                        const mainHubSnap = await get(mainHubRef);
-                        if (mainHubSnap.exists()) {
-                            let hubTeams = mainHubSnap.val();
-                            for (let tKey in hubTeams) {
-                                let hubTeamName = hubTeams[tKey].name || tKey;
-                                if (hubTeams[tKey].logo) {
-                                    teamLogosMap[normalizeTeamKey(hubTeamName)] = hubTeams[tKey].logo;
-                                    teamLogosMap[normalizeTeamKey(tKey)] = hubTeams[tKey].logo;
-                                }
-                                let formattedName = hubTeamName.trim().toUpperCase().replace(/[.#$\[\]]/g, '_');
-                                let exists = Object.keys(teams).find(k => 
-                                    k.trim().toUpperCase().replace(/[.#$\[\]]/g, '_') === formattedName || 
-                                    (teams[k].name && teams[k].name.trim().toUpperCase() === hubTeamName.trim().toUpperCase())
-                                );
-                                if (!exists) {
-                                    teams[tKey] = { name: hubTeamName, logo: hubTeams[tKey].logo || "", matchesPlayed: 0, won: 0, lost: 0, points: 0, netRunRate: "+0.000" };
-                                } else if (!teams[exists].logo && hubTeams[tKey].logo) {
-                                    teams[exists].logo = hubTeams[tKey].logo;
+            if (activeTourIdCache !== effectiveTourId || !activePointsRef) {
+                if (activePointsRef && activePointsListener) {
+                    off(activePointsRef, 'value', activePointsListener);
+                }
+                activeTourIdCache = effectiveTourId;
+                await loadTournamentLogos(effectiveTourId);
+
+                activePointsRef = ref(db, `live_matches/${currentMatchUser}/tournaments_data/${effectiveTourId}/teams/`);
+
+                activePointsListener = onValue(activePointsRef, async (snapshot) => {
+                    let teams = snapshot.val() || {};
+
+                    try {
+                        const userRef = ref(db, 'usernames/' + currentMatchUser);
+                        const userSnap = await get(userRef);
+                        if (userSnap.exists()) {
+                            const uid = userSnap.val();
+                            const mainHubRef = ref(db, `users/${uid}/tournaments/${effectiveTourId}/teams`);
+                            const mainHubSnap = await get(mainHubRef);
+                            if (mainHubSnap.exists()) {
+                                let hubTeams = mainHubSnap.val();
+                                for (let tKey in hubTeams) {
+                                    let hubTeamObj = hubTeams[tKey] || {};
+                                    let hubTeamName = hubTeamObj.name || tKey;
+                                    if (hubTeamObj.logo) {
+                                        teamLogosMap[normalizeTeamKey(hubTeamName)] = hubTeamObj.logo;
+                                        teamLogosMap[normalizeTeamKey(tKey)] = hubTeamObj.logo;
+                                    }
+                                    let formattedName = hubTeamName.trim().toUpperCase().replace(/[.#$\[\]]/g, '_');
+                                    let existsKey = Object.keys(teams).find(k =>
+                                        k.trim().toUpperCase().replace(/[.#$\[\]]/g, '_') === formattedName ||
+                                        (teams[k] && teams[k].name && teams[k].name.trim().toUpperCase() === hubTeamName.trim().toUpperCase())
+                                    );
+                                    if (!existsKey) {
+                                        teams[tKey] = {
+                                            name: hubTeamName,
+                                            logo: hubTeamObj.logo || "",
+                                            matchesPlayed: 0, won: 0, lost: 0, points: 0,
+                                            netRunRate: "+0.000"
+                                        };
+                                    } else if (!teams[existsKey].logo && hubTeamObj.logo) {
+                                        teams[existsKey].logo = hubTeamObj.logo;
+                                    }
                                 }
                             }
                         }
+                    } catch (e) { console.error("Error merging teams:", e); }
+
+                    if (!tbody) return;
+                    tbody.innerHTML = '';
+
+                    let teamsArray = Object.keys(teams).map(key => {
+                        const item = teams[key] || {};
+                        return Object.assign({ name: key }, item);
+                    }).filter(t => t.name && t.name !== 'team1' && t.name !== 'team2');
+
+                    if (teamsArray.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`;
+                        return;
                     }
-                } catch (e) { console.error("Error merging teams:", e); }
 
-                tbody.innerHTML = '';
-                if (Object.keys(teams).length === 0) { 
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`; 
-                    return; 
-                }
+                    teamsArray.sort((a, b) => {
+                        let ptsA = parseInt(a.points) || 0;
+                        let ptsB = parseInt(b.points) || 0;
+                        if (ptsB !== ptsA) return ptsB - ptsA;
+                        let nrrA = parseFloat(a.netRunRate) || 0;
+                        let nrrB = parseFloat(b.netRunRate) || 0;
+                        return nrrB - nrrA;
+                    });
 
-                let teamsArray = Object.keys(teams).map(key => teams[key]);
-                teamsArray.sort((a, b) => {
-                    let ptsA = parseInt(a.points) || 0; let ptsB = parseInt(b.points) || 0;
-                    if (ptsB !== ptsA) return ptsB - ptsA;
-                    let nrrA = parseFloat(a.netRunRate) || 0; let nrrB = parseFloat(b.netRunRate) || 0;
-                    return nrrB - nrrA;
+                    teamsArray.forEach((team, index) => {
+                        let tName = team.name || 'Team';
+                        let tLogo = resolveTeamLogo(tName, team.logo);
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;"><div style="display:flex; align-items:center; gap:8px;">${renderLogoTag(tLogo, "team-logo-img", 22)}<span>${tName}</span></div></td>
+                            <td>${team.matchesPlayed || 0}</td>
+                            <td>${team.won || 0}</td>
+                            <td>${team.lost || 0}</td>
+                            <td style="color:#00d2ff; font-weight:600;">${team.netRunRate || '+0.000'}</td>
+                            <td style="font-weight:700; color:#00ff88;">${team.points || 0}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
                 });
-
-                teamsArray.forEach((team, index) => {
-                    let tName = team.name || 'Team';
-                    let tLogo = resolveTeamLogo(tName, team.logo);
-                    let tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>${index + 1}</td>
-                        <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;"><div style="display:flex; align-items:center; gap:8px;">${renderLogoTag(tLogo, "team-logo-img", 22)}<span>${tName}</span></div></td>
-                        <td>${team.matchesPlayed || 0}</td>
-                        <td>${team.won || 0}</td>
-                        <td>${team.lost || 0}</td>
-                        <td style="color:#00d2ff; font-weight:600;">${team.netRunRate || '+0.000'}</td>
-                        <td style="font-weight:700; color:#00ff88;">${team.points || 0}</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
-            });
+            }
         }
 
         // --- CHART JS WORM GRAPH (WITH "W" FOR WICKETS) ---
@@ -908,8 +926,8 @@
                 let sT2Name = summary.team2Name || data.bowlTeamName || 'TEAM B';
                 let sT2Logo = resolveTeamLogo(sT2Name, summary.team2Logo || data.bowlTeamLogo || data.team2Logo || "");
                 document.getElementById('sum-t2-team').innerHTML = `${renderLogoTag(sT2Logo, "team-logo-img", 24)}<span>${sT2Name}</span>`;
-                document.getElementById('sum-t2-score').innerText = summary.team2Score || '0-0';
-                document.getElementById('sum-t2-overs').innerText = summary.team2Overs || '0.0';
+                document.getElementById('sum-t2-score').innerText = summary.team2Score || (data.firstInningsRuns !== undefined ? `${data.firstInningsRuns}-${data.firstInningsWickets || 0}` : '0-0');
+                document.getElementById('sum-t2-overs').innerText = summary.team2Overs || data.firstInningsOvers || '0.0';
 
                 let t2GridHtml = '';
                 for(let i=0; i<4; i++) {
