@@ -33,8 +33,6 @@
         .scoreboard-container.hidden { bottom: -180px; opacity: 0; pointer-events: none; }
 
         .team-overs { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 15px; background: rgba(0, 0, 0, 0.3); border-right: 1px solid rgba(255, 255, 255, 0.1); flex-shrink: 0; }
-        .team-name-row { display: flex; align-items: center; gap: 6px; }
-        .team-logo-img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); }
         .team-name { font-family: 'Oswald', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.1; letter-spacing: 0.5px; }
         .overs-text { font-size: 21px; color: #a1a3cc; font-weight: 600; text-transform: uppercase; line-height: 1; margin-top: 1px; }
 
@@ -50,11 +48,8 @@
         .bat-stats .runs { font-weight: 700; font-size: 24px; text-align: right; color: #fff; line-height: 1; }
         .bat-stats .balls { font-size: 21px; color: #a1a3cc; line-height: 1; }
 
-        .rates-target-box { flex: 0 1 auto; width: 220px; max-width: 280px; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 12px; background: rgba(0, 0, 0, 0.4); padding: 0 15px; border-left: 1px solid rgba(255, 255, 255, 0.1); border-right: 1px solid rgba(255, 255, 255, 0.1); position: relative; }
-        .rate-cycle-slot { display: flex; align-items: center; justify-content: center; width: 100%; opacity: 1; transition: opacity 0.25s ease; }
-        .rate-cycle-slot.fade-out { opacity: 0; }
-        .target-text { font-size: 15px; color: #ffcc00; white-space: normal; line-height: 1.15; margin: 0; text-transform: uppercase; font-weight: 700; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .toss-inline-tag { display: block; font-size: 11px; color: #00ff88; font-weight: 600; margin-top: 2px; text-transform: none; }
+        .rates-target-box { flex: 0 1 auto; max-width: 250px; display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 12px; background: rgba(0, 0, 0, 0.4); padding: 0 15px; border-left: 1px solid rgba(255, 255, 255, 0.1); border-right: 1px solid rgba(255, 255, 255, 0.1); }
+        .target-text { font-size: 16px; color: #ffcc00; white-space: normal; line-height: 1.1; margin: 0; text-transform: uppercase; font-weight: 700; text-align: left; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .rates-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; flex-shrink: 0; }
         .rate-badge { background: transparent; border: none; padding: 0; margin: 0; font-size: 20px; font-weight: 800; border-radius: 0; line-height: 1.1; }
         #crrBadge { color: #00d2ff; } 
@@ -104,8 +99,8 @@
         .bgpl-header h2 { margin: 0; font-family: 'Oswald', sans-serif; font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fff; }
         .bgpl-header p { margin: 2px 0 0 0; font-size: 13px; font-weight: 600; text-transform: uppercase; color: #ffcc00; }
         
-        .bgpl-team-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; color: white; text-shadow: none; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); gap: 10px; }
-        .bgpl-team-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; text-transform: uppercase; flex: 1; display: flex; align-items: center; gap: 8px; }
+        .bgpl-team-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; color: white; text-shadow: none; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .bgpl-team-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; text-transform: uppercase; flex: 1; }
         .bgpl-overs { font-size: 14px; font-weight: 600; text-transform: uppercase; margin-right: 15px; color: #ddd; }
         .bgpl-score { font-family: 'Oswald', sans-serif; font-size: 26px; font-weight: 700; color: #00ff88; }
         
@@ -132,7 +127,7 @@
         .squad-body { display: flex; position: relative; padding: 15px; }
         .vs-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 45px; height: 45px; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 800; color: #fff; border: 1px solid rgba(255,255,255,0.2); z-index: 2; }
         .squad-col { flex: 1; padding: 10px 20px; text-align: center; overflow: hidden; } 
-        .team-title { font-family: 'Oswald', sans-serif; color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; background: linear-gradient(90deg, rgba(211,47,47,0.7), rgba(0,0,0,0.3)); padding: 8px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .team-title { font-family: 'Oswald', sans-serif; color: #fff; font-size: 20px; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; background: linear-gradient(90deg, rgba(211,47,47,0.7), rgba(0,0,0,0.3)); padding: 8px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);}
         .player-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; text-align: left; }
         .player-list li { background: rgba(0, 0, 0, 0.5); padding: 6px 15px; border-radius: 15px; font-family: 'Poppins', sans-serif; font-size: 19px; font-weight: 600; color: #fff; border: 1px solid rgba(255, 255, 255, 0.05); }
 
@@ -254,10 +249,7 @@
     <!-- MAIN SCOREBOARD -->
     <div class="scoreboard-container hidden" id="mainScoreboard">
         <div class="team-overs">
-            <div class="team-name-row">
-                <img id="disp-team-logo" class="team-logo-img" src="" alt="" style="display: none;">
-                <div class="team-name" id="disp-team">TEAM A</div>
-            </div>
+            <div class="team-name" id="disp-team">TEAM A</div>
             <div class="overs-text"><span id="disp-overs">0.0</span> OVR</div>
         </div>
         <div class="score-box" id="disp-score">
@@ -280,14 +272,10 @@
             </div>
         </div>
         <div class="rates-target-box">
-            <div id="targetSlot" class="rate-cycle-slot">
-                <div id="targetText" class="target-text">Match starts soon...</div>
-            </div>
-            <div id="ratesSlot" class="rate-cycle-slot" style="display: none;">
-                <div class="rates-row">
-                    <span id="crrBadge" class="rate-badge" style="display: none;">CRR: 0.00</span>
-                    <span id="rrrBadge" class="rate-badge" style="display: none;">RRR: 0.00</span>
-                </div>
+            <div id="targetText" class="target-text">Match starts soon...</div>
+            <div class="rates-row">
+                <span id="crrBadge" class="rate-badge" style="display: none;">CRR: 0.00</span>
+                <span id="rrrBadge" class="rate-badge" style="display: none;">RRR: 0.00</span>
             </div>
         </div>
         <div class="bowler-box">
@@ -317,138 +305,20 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const urlParams = new URLSearchParams(window.location.search);
-        const currentMatchUser = urlParams.get('u');
+        const currentMatchUser = (
+            urlParams.get('u') ||
+            localStorage.getItem('proCricketUsername') ||
+            ""
+        ).trim();
 
         let lastTriggerId = 0;
         let eventQueue = [];
         let isEventPlaying = false;
         let activeTourIdCache = null;
         let activePointsRef = null;
-        let activePointsListener = null;
+        let activePointsUnsubscribe = null;
         let wormChartInstance = null;
         let currentTeamsValid = false;
-        let teamLogosMap = {}; // à¦Ÿà¦¿à¦®à§‡à¦° à¦²à§‹à¦—à§‹ à¦•à§à¦¯à¦¾à¦¶
-
-        // --- SAME-TAB ROTATION FOR MATCH STARTS SOON & RUN RATES ---
-        let rateCycleMode = 'target'; // 'target' or 'rates'
-        let hasRatesToShow = false;
-
-        function applyRateCycleVisibility() {
-            const targetSlot = document.getElementById('targetSlot');
-            const ratesSlot = document.getElementById('ratesSlot');
-            if (!targetSlot || !ratesSlot) return;
-
-            if (!hasRatesToShow) {
-                targetSlot.style.display = 'flex';
-                targetSlot.classList.remove('fade-out');
-                ratesSlot.style.display = 'none';
-                ratesSlot.classList.remove('fade-out');
-                return;
-            }
-
-            const showRatesNow = (rateCycleMode === 'rates');
-            const incoming = showRatesNow ? ratesSlot : targetSlot;
-            const outgoing = showRatesNow ? targetSlot : ratesSlot;
-
-            outgoing.classList.add('fade-out');
-            setTimeout(() => {
-                outgoing.style.display = 'none';
-                outgoing.classList.remove('fade-out');
-
-                incoming.style.display = 'flex';
-                incoming.classList.add('fade-out');
-                void incoming.offsetWidth;
-                incoming.classList.remove('fade-out');
-            }, 220);
-        }
-
-        setInterval(() => {
-            if (!hasRatesToShow) return;
-            rateCycleMode = (rateCycleMode === 'target') ? 'rates' : 'target';
-            applyRateCycleVisibility();
-        }, 4000);
-
-        // --- TEAM LOGO HELPER ---
-        function normalizeTeamKey(name) {
-            return String(name || '')
-                .normalize('NFKC')
-                .replace(/[\u200B-\u200D\uFEFF]/g, '')
-                .trim()
-                .toLocaleLowerCase()
-                .replace(/[^\p{L}\p{N}]+/gu, '');
-        }
-
-        // Prefer the live record with the most complete match history; never add
-        // duplicate team statistics together, as that would inflate the table.
-        function getTeamRecordQuality(team) {
-            const matches = Number(team?.matchesPlayed) || 0;
-            const points = Number(team?.points) || 0;
-            const wins = Number(team?.won) || 0;
-            const losses = Number(team?.lost) || 0;
-            return (matches * 1000000) + (points * 1000) + wins + losses;
-        }
-
-        function resolveTeamLogo(teamName, explicitLogo = "") {
-            if (explicitLogo && String(explicitLogo).trim() !== "") {
-                return String(explicitLogo).trim();
-            }
-            const key = normalizeTeamKey(teamName);
-            return teamLogosMap[key] || "";
-        }
-
-        function renderLogoTag(logoSrc, extraClass = "team-logo-img", sizePx = 24) {
-            if (!logoSrc || String(logoSrc).trim() === "") return "";
-            return `<img src="${logoSrc}" class="${extraClass}" alt="" style="width:${sizePx}px; height:${sizePx}px;" onerror="this.style.display='none'">`;
-        }
-
-        async function loadTournamentLogos(tourId) {
-            if (!currentMatchUser || !tourId || tourId === "null" || tourId === "undefined") return;
-            try {
-                const liveTeamsSnap = await get(ref(db, `live_matches/${currentMatchUser}/tournaments_data/${tourId}/teams`));
-                if (liveTeamsSnap.exists()) {
-                    const teamsObj = liveTeamsSnap.val();
-                    Object.keys(teamsObj).forEach(k => {
-                        const t = teamsObj[k] || {};
-                        const tName = t.name || k;
-                        if (t.logo) {
-                            teamLogosMap[normalizeTeamKey(tName)] = t.logo;
-                            teamLogosMap[normalizeTeamKey(k)] = t.logo;
-                        }
-                    });
-                }
-
-                const userRef = ref(db, 'usernames/' + currentMatchUser);
-                const userSnap = await get(userRef);
-                if (userSnap.exists()) {
-                    const uid = userSnap.val();
-                    const hubTeamsSnap = await get(ref(db, `users/${uid}/tournaments/${tourId}/teams`));
-                    if (hubTeamsSnap.exists()) {
-                        const hubTeams = hubTeamsSnap.val();
-                        Object.keys(hubTeams).forEach(k => {
-                            const t = hubTeams[k] || {};
-                            const tName = t.name || k;
-                            if (t.logo) {
-                                teamLogosMap[normalizeTeamKey(tName)] = t.logo;
-                                teamLogosMap[normalizeTeamKey(k)] = t.logo;
-                            }
-                        });
-                    }
-                }
-            } catch (e) {
-                console.error("Error loading team logos:", e);
-            }
-        }
-
-        // --- TOSS HELPER ---
-        function formatTossText(data) {
-            if (!data) return "";
-            const winner = String(data.tossWinner || '').trim();
-            const decision = String(data.tossDecision || '').trim();
-            if (!winner && !decision) return "";
-            if (winner && decision) return `ðŸª™ Toss: ${winner} (${decision})`;
-            if (winner) return `ðŸª™ Toss: ${winner}`;
-            return `ðŸª™ Toss: ${decision}`;
-        }
 
         // --- TEAM VALIDATION HELPER ---
         function areTeamsConfigured(data) {
@@ -622,25 +492,20 @@
         }
 
         // --- POINTS TABLE, SQUAD & RUN RATE LOGIC ---
-        function formatSquad(rawText, titleElementId, listElementId, defaultTitle, explicitLogo = "") {
-            const titleEl = document.getElementById(titleElementId);
+        function formatSquad(rawText, titleElementId, listElementId, defaultTitle) {
             if(!rawText) {
-                const tLogo = resolveTeamLogo(defaultTitle, explicitLogo);
-                titleEl.innerHTML = `${renderLogoTag(tLogo, "team-logo-img", 24)}<span>${defaultTitle}</span>`; 
+                document.getElementById(titleElementId).innerText = defaultTitle; 
                 document.getElementById(listElementId).innerHTML = ''; 
                 return;
             }
             const lines = rawText.split('\n').filter(line => line.trim() !== '');
             if(lines.length > 0) {
-                const teamHeading = lines[0];
-                const tLogo = resolveTeamLogo(teamHeading || defaultTitle, explicitLogo);
-                titleEl.innerHTML = `${renderLogoTag(tLogo, "team-logo-img", 24)}<span>${teamHeading}</span>`; 
+                document.getElementById(titleElementId).innerText = lines[0]; 
                 let playersHtml = ''; let playerIndex = 1;
                 for(let i = 1; i < lines.length && i <= 11; i++) playersHtml += `<li><span style="color:#ffcc00; margin-right:8px; font-weight:750;">${playerIndex++}.</span> ${lines[i]}</li>`;
                 document.getElementById(listElementId).innerHTML = playersHtml;
             } else { 
-                const tLogo = resolveTeamLogo(defaultTitle, explicitLogo);
-                titleEl.innerHTML = `${renderLogoTag(tLogo, "team-logo-img", 24)}<span>${defaultTitle}</span>`; 
+                document.getElementById(titleElementId).innerText = defaultTitle; 
                 document.getElementById(listElementId).innerHTML = ''; 
             }
         }
@@ -667,121 +532,68 @@
 
             if (!effectiveTourId) {
                 const tbody = document.getElementById('pointsTablePopupBody');
-                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ff4757; padding: 20px;">âš ï¸ No active tournament found.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ff4757; padding: 20px;">âš ï¸ No active tournament found.</td></tr>`;
                 return;
             }
 
             if (activeTourIdCache === effectiveTourId && activePointsRef) return;
-            if (activePointsRef && activePointsListener) off(activePointsRef, 'value', activePointsListener);
+            if (activePointsUnsubscribe) {
+                activePointsUnsubscribe();
+                activePointsUnsubscribe = null;
+            }
 
             activeTourIdCache = effectiveTourId;
-            loadTournamentLogos(effectiveTourId);
             activePointsRef = ref(db, `live_matches/${currentMatchUser}/tournaments_data/${effectiveTourId}/teams/`);
-
-            let renderSequence = 0;
-            activePointsListener = onValue(activePointsRef, async (snapshot) => {
-                const thisRender = ++renderSequence;
-                const rawLiveTeams = snapshot.val() || {};
-                const tbody = document.getElementById('pointsTablePopupBody');
-                if (!tbody) return;
-
-                // Live standings are authoritative. Deduplicate only for display;
-                // this viewer does not write or reset any Firebase standings data.
-                const teamsByIdentity = new Map();
-                Object.keys(rawLiveTeams).forEach((rawKey) => {
-                    const record = rawLiveTeams[rawKey] || {};
-                    const displayName = String(record.name || rawKey).trim();
-                    const identity = normalizeTeamKey(displayName) || normalizeTeamKey(rawKey);
-                    if (!identity) return;
-
-                    const existing = teamsByIdentity.get(identity);
-                    if (!existing) {
-                        teamsByIdentity.set(identity, { ...record, name: displayName, _sourceKey: rawKey });
-                        return;
-                    }
-
-                    const incomingIsBetter = getTeamRecordQuality(record) > getTeamRecordQuality(existing);
-                    const preferred = incomingIsBetter ? record : existing;
-                    const secondary = incomingIsBetter ? existing : record;
-                    teamsByIdentity.set(identity, {
-                        ...secondary,
-                        ...preferred,
-                        name: String(preferred.name || secondary.name || displayName).trim(),
-                        logo: preferred.logo || secondary.logo || "",
-                        _sourceKey: preferred === record ? rawKey : existing._sourceKey
-                    });
-                });
-
+            
+            activePointsUnsubscribe = onValue(activePointsRef, async (snapshot) => {
+                let teams = snapshot.val() || {}; 
+                const tbody = document.getElementById('pointsTablePopupBody'); 
+                
                 try {
-                    const userSnap = await get(ref(db, 'usernames/' + currentMatchUser));
+                    const userRef = ref(db, 'usernames/' + currentMatchUser);
+                    const userSnap = await get(userRef);
                     if (userSnap.exists()) {
                         const uid = userSnap.val();
-                        const hubSnap = await get(ref(db, `users/${uid}/tournaments/${effectiveTourId}/teams`));
-                        if (hubSnap.exists()) {
-                            const hubTeams = hubSnap.val() || {};
-                            Object.keys(hubTeams).forEach((hubKey) => {
-                                const hubTeam = hubTeams[hubKey] || {};
-                                const hubName = String(hubTeam.name || hubKey).trim();
-                                const identity = normalizeTeamKey(hubName) || normalizeTeamKey(hubKey);
-                                if (!identity) return;
-
-                                if (hubTeam.logo) {
-                                    teamLogosMap[normalizeTeamKey(hubName)] = hubTeam.logo;
-                                    teamLogosMap[normalizeTeamKey(hubKey)] = hubTeam.logo;
+                        const mainHubRef = ref(db, `users/${uid}/tournaments/${effectiveTourId}/teams`);
+                        const mainHubSnap = await get(mainHubRef);
+                        if (mainHubSnap.exists()) {
+                            let hubTeams = mainHubSnap.val();
+                            for (let tKey in hubTeams) {
+                                let hubTeamName = hubTeams[tKey].name || tKey;
+                                let formattedName = hubTeamName.trim().toUpperCase().replace(/[.#$\[\]]/g, '_');
+                                let exists = Object.keys(teams).find(k => 
+                                    k.trim().toUpperCase().replace(/[.#$\[\]]/g, '_') === formattedName || 
+                                    (teams[k].name && teams[k].name.trim().toUpperCase() === hubTeamName.trim().toUpperCase())
+                                );
+                                if (!exists) {
+                                    teams[tKey] = { name: hubTeamName, matchesPlayed: 0, won: 0, lost: 0, points: 0, netRunRate: "+0.000" };
                                 }
-
-                                const liveTeam = teamsByIdentity.get(identity);
-                                if (liveTeam) {
-                                    // Registration data may fill a missing logo/name only;
-                                    // it must never overwrite live points or match statistics.
-                                    if (!liveTeam.logo && hubTeam.logo) liveTeam.logo = hubTeam.logo;
-                                    if (!liveTeam.name) liveTeam.name = hubName;
-                                } else {
-                                    // Registration-only teams are display placeholders.
-                                    // No Firebase write is performed from this viewer.
-                                    teamsByIdentity.set(identity, {
-                                        name: hubName,
-                                        logo: hubTeam.logo || "",
-                                        matchesPlayed: 0,
-                                        won: 0,
-                                        lost: 0,
-                                        points: 0,
-                                        netRunRate: "+0.000"
-                                    });
-                                }
-                            });
+                            }
                         }
                     }
-                } catch (e) {
-                    console.error("Error merging tournament registration teams:", e);
-                }
+                } catch (e) { console.error("Error merging teams:", e); }
 
-                // Ignore an older async lookup if a newer Firebase snapshot arrived.
-                if (thisRender !== renderSequence || activeTourIdCache !== effectiveTourId) return;
-
-                const teamsArray = Array.from(teamsByIdentity.values());
                 tbody.innerHTML = '';
-                if (teamsArray.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`;
-                    return;
+                if (!Object.keys(teams).some(key => teams[key] && typeof teams[key] === 'object' && teams[key].name)) { 
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`; 
+                    return; 
                 }
 
+                let teamsArray = Object.keys(teams)
+                    .map(key => teams[key])
+                    .filter(team => team && typeof team === 'object' && team.name);
                 teamsArray.sort((a, b) => {
-                    const ptsA = parseInt(a.points, 10) || 0;
-                    const ptsB = parseInt(b.points, 10) || 0;
+                    let ptsA = parseInt(a.points) || 0; let ptsB = parseInt(b.points) || 0;
                     if (ptsB !== ptsA) return ptsB - ptsA;
-                    const nrrA = parseFloat(a.netRunRate) || 0;
-                    const nrrB = parseFloat(b.netRunRate) || 0;
+                    let nrrA = parseFloat(a.netRunRate) || 0; let nrrB = parseFloat(b.netRunRate) || 0;
                     return nrrB - nrrA;
                 });
 
                 teamsArray.forEach((team, index) => {
-                    const tName = team.name || 'Team';
-                    const tLogo = resolveTeamLogo(tName, team.logo);
-                    const tr = document.createElement('tr');
+                    let tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${index + 1}</td>
-                        <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;"><div style="display:flex; align-items:center; gap:8px;">${renderLogoTag(tLogo, "team-logo-img", 22)}<span>${tName}</span></div></td>
+                        <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;">${team.name || 'Team'}</td>
                         <td>${team.matchesPlayed || 0}</td>
                         <td>${team.won || 0}</td>
                         <td>${team.lost || 0}</td>
@@ -917,8 +729,8 @@
             if(data.showSquadsOnScreen) {
                 squadScreen.classList.add('active'); 
                 mainBoard.classList.add('hidden');
-                formatSquad(data.squad1Data, 't1-title', 't1-list', data.batTeamName || 'TEAM A', data.batTeamLogo || data.team1Logo || ""); 
-                formatSquad(data.squad2Data, 't2-title', 't2-list', data.bowlTeamName || 'TEAM B', data.bowlTeamLogo || data.team2Logo || "");
+                formatSquad(data.squad1Data, 't1-title', 't1-list', data.batTeamName || 'TEAM A'); 
+                formatSquad(data.squad2Data, 't2-title', 't2-list', data.bowlTeamName || 'TEAM B');
             } else {
                 squadScreen.classList.remove('active');
             }
@@ -930,16 +742,9 @@
                 
                 let summary = data.postMatchSummary || {};
                 document.getElementById('sum-tour-name').innerText = summary.headerText || "MATCH SUMMARY";
-                let footerMsg = summary.footerText || "MATCH IN PROGRESS";
-                const tossLine = formatTossText(data);
-                if (tossLine && (!summary.footerText || summary.footerText === "MATCH IN PROGRESS")) {
-                    footerMsg = `${footerMsg} â€¢ ${tossLine}`;
-                }
-                document.getElementById('sum-footer-msg').innerText = footerMsg;
+                document.getElementById('sum-footer-msg').innerText = summary.footerText || "MATCH IN PROGRESS";
 
-                let sT1Name = summary.team1Name || data.batTeamName || 'TEAM A';
-                let sT1Logo = resolveTeamLogo(sT1Name, summary.team1Logo || data.batTeamLogo || data.team1Logo || "");
-                document.getElementById('sum-t1-team').innerHTML = `${renderLogoTag(sT1Logo, "team-logo-img", 24)}<span>${sT1Name}</span>`;
+                document.getElementById('sum-t1-team').innerText = summary.team1Name || data.batTeamName || 'TEAM A';
                 document.getElementById('sum-t1-score').innerText = summary.team1Score || `${data.runs || 0}-${data.wickets || 0}`;
                 document.getElementById('sum-t1-overs').innerText = summary.team1Overs || data.overs || '0.0';
                 
@@ -969,9 +774,7 @@
                 }
                 document.getElementById('t1-stats-grid').innerHTML = t1GridHtml;
 
-                let sT2Name = summary.team2Name || data.bowlTeamName || 'TEAM B';
-                let sT2Logo = resolveTeamLogo(sT2Name, summary.team2Logo || data.bowlTeamLogo || data.team2Logo || "");
-                document.getElementById('sum-t2-team').innerHTML = `${renderLogoTag(sT2Logo, "team-logo-img", 24)}<span>${sT2Name}</span>`;
+                document.getElementById('sum-t2-team').innerText = summary.team2Name || data.bowlTeamName || 'TEAM B';
                 document.getElementById('sum-t2-score').innerText = summary.team2Score || '0-0';
                 document.getElementById('sum-t2-overs').innerText = summary.team2Overs || '0.0';
 
@@ -1024,19 +827,8 @@
                 }
             }
             
-            // 7. Scoreboard Text, Logo, Toss & Run Rates Updates
-            const batTeamDisplay = data.batTeamName || 'TEAM A';
-            document.getElementById('disp-team').innerText = batTeamDisplay;
-            const batLogoEl = document.getElementById('disp-team-logo');
-            const batLogoUrl = resolveTeamLogo(batTeamDisplay, data.batTeamLogo || data.team1Logo || "");
-            if (batLogoUrl) {
-                batLogoEl.src = batLogoUrl;
-                batLogoEl.style.display = 'inline-block';
-            } else {
-                batLogoEl.src = '';
-                batLogoEl.style.display = 'none';
-            }
-
+            // 7. Scoreboard Text & Run Rates Updates
+            document.getElementById('disp-team').innerText = data.batTeamName || 'TEAM A';
             document.getElementById('disp-score').innerHTML = `${data.runs || 0}<span class="wickets">/${data.wickets || 0}</span>`;
             document.getElementById('disp-overs').innerText = data.overs || '0.0';
             
@@ -1060,36 +852,19 @@
                 }
             }
 
-            const tossBadgeText = formatTossText(data);
-            if (tossBadgeText && (!data.target || data.target === 'Match starts soon...')) {
-                document.getElementById('targetText').innerHTML = `${targetDisplayMsg}<span class="toss-inline-tag">${tossBadgeText}</span>`;
-            } else if (tossBadgeText) {
-                document.getElementById('targetText').innerHTML = `${targetDisplayMsg}<span class="toss-inline-tag">${tossBadgeText}</span>`;
-            } else {
-                document.getElementById('targetText').innerText = targetDisplayMsg;
-            }
+            document.getElementById('targetText').innerText = targetDisplayMsg;
             
             let rates = calculateRunRates(currentRuns, data.overs, targetNum, totalOvers);
             let crrBadge = document.getElementById('crrBadge'); 
             let rrrBadge = document.getElementById('rrrBadge');
 
             if (data.target && (data.target.includes("Won") || data.target.includes("Tied") || data.target.includes("Ended"))) {
-                crrBadge.style.display = 'none';
-                rrrBadge.style.display = 'none';
-                hasRatesToShow = false;
-                rateCycleMode = 'target';
+                crrBadge.style.display = 'none'; rrrBadge.style.display = 'none';
             } else {
-                crrBadge.innerText = `CRR: ${rates.crr}`;
-                crrBadge.style.display = 'inline-block';
-                if (rates.rrr !== null) {
-                    rrrBadge.innerText = `RRR: ${rates.rrr}`;
-                    rrrBadge.style.display = 'inline-block';
-                } else {
-                    rrrBadge.style.display = 'none';
-                }
-                hasRatesToShow = true;
+                crrBadge.innerText = `CRR: ${rates.crr}`; crrBadge.style.display = 'inline-block';
+                if (rates.rrr !== null) { rrrBadge.innerText = `RRR: ${rates.rrr}`; rrrBadge.style.display = 'inline-block'; } 
+                else rrrBadge.style.display = 'none';
             }
-            applyRateCycleVisibility();
 
             const overContainer = document.getElementById('overBallsContainer'); 
             let ballsHtml = '';
@@ -1144,4 +919,5 @@
     </script>
 </body>
 </html>
+
 
