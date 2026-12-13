@@ -257,7 +257,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-                <span class="bat-name" id="disp-bat1-name">Batter 1 ðŸ</span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1 ðŸ</span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
@@ -293,14 +293,15 @@
         import { getDatabase, ref, onValue, off, get } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
 
         const firebaseConfig = {
-          apiKey: "AIzaSyABphVo2kWvqHEkxWSsZuDvnyXk05XzX-0",
-          authDomain: "cricket-score-d187a.firebaseapp.com",
-          databaseURL: "https://cricket-score-d187a-default-rtdb.firebaseio.com",
-          projectId: "cricket-score-d187a",
-          storageBucket: "cricket-score-d187a.firebasestorage.app",
-          messagingSenderId: "782741896785",
-          appId: "1:782741896785:android:ca8c45a9120f7784928270"
-        };
+  apiKey: "AIzaSyA4yHWFEhUPjff5zS71DUNFK21vtqapKSU",
+  authDomain: "cricket-score-d187a.firebaseapp.com",
+  databaseURL: "https://cricket-score-d187a-default-rtdb.firebaseio.com",
+  projectId: "cricket-score-d187a",
+  storageBucket: "cricket-score-d187a.firebasestorage.app",
+  messagingSenderId: "782741896785",
+  appId: "1:782741896785:web:155f38932c066c60928270",
+  measurementId: "G-RHTTD9XFTJ"
+};
         
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
@@ -542,177 +543,146 @@
                 activePointsUnsubscribe = null;
             }
 
+            // Resolve the tournament owner's UID, then listen to BOTH standings
+            // and registered tournament teams so newly-added teams appear live.
+            let ownerUid = "";
+            try {
+                const userSnap = await get(ref(db, 'usernames/' + currentMatchUser));
+                if (userSnap.exists()) ownerUid = String(userSnap.val() || "");
+            } catch (e) {
+                console.error("Could not resolve tournament owner:", e);
+            }
+
+            if (!ownerUid) {
+                const tbody = document.getElementById('pointsTablePopupBody');
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#ff4757;padding:20px;">Unable to identify tournament owner.</td></tr>`;
+                return;
+            }
+
             activeTourIdCache = effectiveTourId;
-            activePointsRef = ref(db, `live_matches/${currentMatchUser}/tournaments_data/${effectiveTourId}/teams/`);
-            
-            activePointsUnsubscribe = onValue(activePointsRef, async (snapshot) => {
-                let teams = snapshot.val() || {}; 
-                const tbody = document.getElementById('pointsTablePopupBody'); 
-                
-                try {
-                    const userRef = ref(db, 'usernames/' + currentMatchUser);
-                    const userSnap = await get(userRef);
-                    if (userSnap.exists()) {
-                        const uid = userSnap.val();
-                        const mainHubRef = ref(db, `users/${uid}/tournaments/${effectiveTourId}/teams`);
-                        const mainHubSnap = await get(mainHubRef);
-                        if (mainHubSnap.exists()) {
-                            let hubTeams = mainHubSnap.val();
-                            for (let tKey in hubTeams) {
-                                const hubTeam = hubTeams[tKey];
-                                if (!hubTeam) continue;
-                                const hubTeamName = String((typeof hubTeam === 'object' ? hubTeam.name : tKey) || tKey).trim();
-                                if (!hubTeamName) continue;
-                                const formattedName = hubTeamName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-                                const exists = Object.keys(teams).some((key) => {
-                                    if (key === "_processedMatches") return false;
-                                    const savedTeam = teams[key];
-                                    if (!savedTeam || typeof savedTeam !== 'object') return false;
-                                    const savedName = String(savedTeam.name || key).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-                                    return savedName === formattedName;
-                                });
-                                if (!exists) {
-                                    // This is display-only fallback data. Existing live standings are never overwritten.
-                                    teams[tKey] = {
-                                        name: hubTeamName,
-                                        logo: (typeof hubTeam === 'object' ? hubTeam.logo : '') || '',
-                                        matchesPlayed: 0, won: 0, lost: 0, tied: 0, points: 0, netRunRate: "+0.000"
-                                    };
-                                }
-                            }
-                        }
-                    }
-                } catch (e) { console.error("Error merging teams:", e); }
+            activePointsRef = ref(db, `users/${ownerUid}/tournaments/${effectiveTourId}/standings/teams`);
+            const mainHubRef = ref(db, `users/${ownerUid}/tournaments/${effectiveTourId}/teams`);
 
-                tbody.innerHTML = '';
-                if (!Object.keys(teams).some(key => teams[key] && typeof teams[key] === 'object' && teams[key].name)) { 
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`; 
-                    return; 
-                }
+            let standingsData = {};
+            let hubTeamsData = {};
 
-                let teamsArray = Object.keys(teams)
-                    .map(key => teams[key])
-                    .filter(team => team && typeof team === 'object' && team.name);
-                teamsArray.sort((a, b) => {
-                    let ptsA = parseInt(a.points) || 0; let ptsB = parseInt(b.points) || 0;
-                    if (ptsB !== ptsA) return ptsB - ptsA;
-                    let nrrA = parseFloat(a.netRunRate) || 0; let nrrB = parseFloat(b.netRunRate) || 0;
-                    return nrrB - nrrA;
+            const renderPointsTable = () => {
+                const tbody = document.getElementById('pointsTablePopupBody');
+                if (!tbody) return;
+
+                const mergedTeams = new Map();
+                const normalizeName = (value) =>
+                    String(value || "").trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+
+                // First load the live standings values.
+                Object.keys(standingsData || {}).forEach((key) => {
+                    if (key === "_processedMatches") return;
+                    const item = standingsData[key];
+                    if (!item || typeof item !== "object") return;
+
+                    const name = String(item.name || key).trim();
+                    const normalized = normalizeName(name);
+                    if (!normalized) return;
+
+                    mergedTeams.set(normalized, {
+                        name,
+                        matchesPlayed: Number(item.matchesPlayed) || 0,
+                        won: Number(item.won) || 0,
+                        lost: Number(item.lost) || 0,
+                        tied: Number(item.tied) || 0,
+                        netRunRate: item.netRunRate || "+0.000",
+                        points: Number(item.points) || 0
+                    });
                 });
+
+                // Then add every registered team from this exact tournament.
+                Object.keys(hubTeamsData || {}).forEach((key) => {
+                    const item = hubTeamsData[key];
+                    if (!item) return;
+
+                    const name = String((typeof item === "object" ? item.name : item) || key).trim();
+                    const normalized = normalizeName(name);
+                    if (!normalized) return;
+
+                    if (!mergedTeams.has(normalized)) {
+                        mergedTeams.set(normalized, {
+                            name,
+                            matchesPlayed: 0,
+                            won: 0,
+                            lost: 0,
+                            tied: 0,
+                            netRunRate: "+0.000",
+                            points: 0
+                        });
+                    }
+                });
+
+                const teamsArray = Array.from(mergedTeams.values());
+                teamsArray.sort((a, b) => {
+                    const pointsDiff = (Number(b.points) || 0) - (Number(a.points) || 0);
+                    if (pointsDiff !== 0) return pointsDiff;
+                    return (parseFloat(b.netRunRate) || 0) - (parseFloat(a.netRunRate) || 0);
+                });
+
+                tbody.innerHTML = "";
+                if (teamsArray.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`;
+                    return;
+                }
 
                 teamsArray.forEach((team, index) => {
-                    let tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>${index + 1}</td>
-                        <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;">${team.name || 'Team'}</td>
-                        <td>${team.matchesPlayed || 0}</td>
-                        <td>${team.won || 0}</td>
-                        <td>${team.lost || 0}</td>
-                        <td style="color:#00d2ff; font-weight:600;">${team.netRunRate || '+0.000'}</td>
-                        <td style="font-weight:700; color:#00ff88;">${team.points || 0}</td>
-                    `;
+                    const tr = document.createElement('tr');
+                    const values = [
+                        String(index + 1),
+                        team.name || "Team",
+                        String(team.matchesPlayed || 0),
+                        String(team.won || 0),
+                        String(team.lost || 0),
+                        String(team.netRunRate || "+0.000"),
+                        String(team.points || 0)
+                    ];
+
+                    values.forEach((value, cellIndex) => {
+                        const td = document.createElement('td');
+                        td.textContent = value;
+                        if (cellIndex === 1) {
+                            td.style.fontWeight = "700";
+                            td.style.textAlign = "left";
+                            td.style.paddingLeft = "12px";
+                            td.style.color = "#ffcc00";
+                        } else if (cellIndex === 5) {
+                            td.style.color = "#00d2ff";
+                            td.style.fontWeight = "600";
+                        } else if (cellIndex === 6) {
+                            td.style.fontWeight = "700";
+                            td.style.color = "#00ff88";
+                        }
+                        tr.appendChild(td);
+                    });
                     tbody.appendChild(tr);
                 });
-            });
-        }
-
-        // --- CHART JS WORM GRAPH (WITH "W" FOR WICKETS) ---
-        function renderWormGraph(data) {
-            const ctx = document.getElementById('wormChart').getContext('2d');
-            if (wormChartInstance) { wormChartInstance.destroy(); }
-
-            let labels = ['0'];
-            let currentRuns = [0];
-            let isWicket = [false];
-
-            if (data.overHistory && data.overHistory.length > 0) {
-                let prevWickets = 0;
-                data.overHistory.forEach(item => {
-                    labels.push(item.over);
-                    currentRuns.push(item.totalRuns);
-                    if (item.totalWickets > prevWickets) {
-                        isWicket.push(true);
-                        prevWickets = item.totalWickets;
-                    } else { isWicket.push(false); }
-                });
-            }
-
-            let datasets = [{
-                label: data.batTeamName || 'Batting Team',
-                data: currentRuns,
-                borderColor: '#00ff88',
-                backgroundColor: 'rgba(0, 255, 136, 0.1)',
-                borderWidth: 3,
-                tension: 0.4,
-                fill: true,
-                pointRadius: 0,
-                pointHoverRadius: 0,
-                isWicket: isWicket
-            }];
-
-            if (data.innings === "2" && data.firstInningsHistory) {
-                let firstRuns = [0, ...data.firstInningsHistory.map(item => parseInt(item.totalRuns))];
-                let firstLabels = ['0', ...data.firstInningsHistory.map(item => item.over)];
-                if (firstLabels.length > labels.length) labels = firstLabels;
-                datasets.unshift({
-                    label: data.bowlTeamName || 'Defending Team',
-                    data: firstRuns,
-                    borderColor: '#00d2ff',
-                    backgroundColor: 'transparent',
-                    borderWidth: 3,
-                    borderDash: [5, 5],
-                    tension: 0.4,
-                    pointRadius: 0,
-                    pointHoverRadius: 0
-                });
-            }
-
-            const drawWicketTextPlugin = {
-                id: 'drawWicketText',
-                afterDatasetsDraw(chart) {
-                    const { ctx } = chart;
-                    chart.data.datasets.forEach((dataset, i) => {
-                        if (dataset.isWicket) {
-                            const meta = chart.getDatasetMeta(i);
-                            meta.data.forEach((point, index) => {
-                                if (dataset.isWicket[index]) {
-                                    ctx.fillStyle = '#ff4757';
-                                    ctx.font = 'bold 18px Poppins, sans-serif';
-                                    ctx.textAlign = 'center';
-                                    ctx.textBaseline = 'middle';
-                                    ctx.fillText('W', point.x, point.y - 12); 
-                                }
-                            });
-                        }
-                    });
-                }
             };
 
-            wormChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: { labels: labels, datasets: datasets },
-                plugins: [drawWicketTextPlugin],
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#fff', font: { family: 'Poppins', size: 14 } } } },
-                    scales: {
-                        x: {
-                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                            ticks: { color: '#ccc' },
-                            title: { display: true, text: 'Overs Completed', color: '#ffcc00' }
-                        },
-                        y: {
-                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                            ticks: { color: '#ccc' },
-                            title: { display: true, text: 'Runs Scored', color: '#ffcc00' },
-                            beginAtZero: true
-                        }
-                    }
-                }
+            const unsubscribeStandings = onValue(activePointsRef, (snapshot) => {
+                standingsData = snapshot.exists() ? (snapshot.val() || {}) : {};
+                renderPointsTable();
+            }, (e) => {
+                console.error("Points table standings load error:", e);
             });
+
+            const unsubscribeHubTeams = onValue(mainHubRef, (snapshot) => {
+                hubTeamsData = snapshot.exists() ? (snapshot.val() || {}) : {};
+                renderPointsTable();
+            }, (e) => {
+                console.error("Tournament teams load error:", e);
+            });
+
+            activePointsUnsubscribe = () => {
+                unsubscribeStandings();
+                unsubscribeHubTeams();
+            };
         }
-        
+
         // --- MASTER UI UPDATE FUNCTION ---
         function updateUI(data) {
             if (!data) return;
@@ -930,5 +900,6 @@
     </script>
 </body>
 </html>
+
 
 
