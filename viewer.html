@@ -257,7 +257,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-               <span class="bat-name" id="disp-bat1-name">Batter 1 🏏</span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1 ??</span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
@@ -318,6 +318,7 @@
         let activeTourIdCache = null;
         let activePointsRef = null;
         let activePointsUnsubscribe = null;
+        let pointsListenerGeneration = 0;
         let wormChartInstance = null;
         let currentTeamsValid = false;
 
@@ -524,58 +525,71 @@
             return { crr, rrr };
         }
 
-        async function setupPointsTableListener(tourId) {
-            if (!currentMatchUser) return;
+        async function setupPointsTableListener(tourId, ownerUidFromController) {
+            if (!currentMatchUser && !ownerUidFromController) return;
 
             const effectiveTourId = (tourId && tourId !== "null" && tourId !== "undefined" && String(tourId).trim() !== "")
                 ? String(tourId).trim()
                 : activeTourIdCache;
 
+            const tbody = document.getElementById('pointsTablePopupBody');
             if (!effectiveTourId) {
-                const tbody = document.getElementById('pointsTablePopupBody');
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ff4757; padding: 20px;">âš ï¸ No active tournament found.</td></tr>`;
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ff4757; padding:20px;">âš ï¸ No active tournament found.</td></tr>`;
                 return;
             }
 
-            if (activeTourIdCache === effectiveTourId && activePointsRef) return;
+            // Prefer the authenticated UID supplied by Controller. This avoids
+            // username lookup mismatches on mobile/OBS viewer sessions.
+            let ownerUid = String(ownerUidFromController || "").trim();
+            const listenerKey = `${ownerUid || "username-lookup"}::${effectiveTourId}`;
+
+            // Keep one live listener for the selected owner + tournament.
+            // Listening to the tournament root receives standings and roster changes.
+            if (activeTourIdCache === listenerKey && activePointsUnsubscribe) return;
+
+            const generation = ++pointsListenerGeneration;
             if (activePointsUnsubscribe) {
                 activePointsUnsubscribe();
                 activePointsUnsubscribe = null;
             }
-
-            // Resolve the tournament owner's UID, then listen to BOTH standings
-            // and registered tournament teams so newly-added teams appear live.
-            let ownerUid = "";
-            try {
-                const userSnap = await get(ref(db, 'usernames/' + currentMatchUser));
-                if (userSnap.exists()) ownerUid = String(userSnap.val() || "");
-            } catch (e) {
-                console.error("Could not resolve tournament owner:", e);
-            }
+            activePointsRef = null;
 
             if (!ownerUid) {
-                const tbody = document.getElementById('pointsTablePopupBody');
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#ff4757;padding:20px;">Unable to identify tournament owner.</td></tr>`;
+                try {
+                    const userSnap = await get(ref(db, 'usernames/' + currentMatchUser));
+                    if (userSnap.exists()) ownerUid = String(userSnap.val() || "");
+                } catch (e) {
+                    console.error("Could not resolve tournament owner:", e);
+                }
+            }
+
+            // Ignore a stale async lookup if another tournament was selected meanwhile.
+            if (generation !== pointsListenerGeneration) return;
+
+            if (!ownerUid) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#ff4757;padding:20px;">Unable to identify tournament owner.</td></tr>`;
+                activeTourIdCache = null;
                 return;
             }
 
-            activeTourIdCache = effectiveTourId;
-            activePointsRef = ref(db, `users/${ownerUid}/tournaments/${effectiveTourId}/standings/teams`);
-            const mainHubRef = ref(db, `users/${ownerUid}/tournaments/${effectiveTourId}/teams`);
+            activeTourIdCache = `${ownerUid}::${effectiveTourId}`;
+            activePointsRef = ref(db, `users/${ownerUid}/tournaments/${effectiveTourId}`);
 
-            let standingsData = {};
-            let hubTeamsData = {};
+            const normalizeName = (value) =>
+                String(value || "").trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 
-            const renderPointsTable = () => {
-                const tbody = document.getElementById('pointsTablePopupBody');
-                if (!tbody) return;
+            const renderPointsTable = (tournamentData) => {
+                const targetBody = document.getElementById('pointsTablePopupBody');
+                if (!targetBody) return;
 
+                const standingsData = (tournamentData && tournamentData.standings && tournamentData.standings.teams) || {};
+                // Some tournament setups keep the registered roster under squads;
+                // read both structures so the full team list stays current.
+                const registeredTeams = (tournamentData && tournamentData.teams) || {};
+                const squadTeams = (tournamentData && tournamentData.squads) || {};
                 const mergedTeams = new Map();
-                const normalizeName = (value) =>
-                    String(value || "").trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 
-                // First load the live standings values.
-                Object.keys(standingsData || {}).forEach((key) => {
+                Object.keys(standingsData).forEach((key) => {
                     if (key === "_processedMatches") return;
                     const item = standingsData[key];
                     if (!item || typeof item !== "object") return;
@@ -595,27 +609,29 @@
                     });
                 });
 
-                // Then add every registered team from this exact tournament.
-                Object.keys(hubTeamsData || {}).forEach((key) => {
-                    const item = hubTeamsData[key];
-                    if (!item) return;
+                const addRegisteredTeams = (teamCollection) => {
+                    Object.keys(teamCollection || {}).forEach((key) => {
+                        const item = teamCollection[key];
+                        if (!item) return;
+                        const name = String((typeof item === "object" ? item.name : item) || key).trim();
+                        const normalized = normalizeName(name);
+                        if (!normalized) return;
+                        if (!mergedTeams.has(normalized)) {
+                            mergedTeams.set(normalized, {
+                                name,
+                                matchesPlayed: 0,
+                                won: 0,
+                                lost: 0,
+                                tied: 0,
+                                netRunRate: "+0.000",
+                                points: 0
+                            });
+                        }
+                    });
+                };
 
-                    const name = String((typeof item === "object" ? item.name : item) || key).trim();
-                    const normalized = normalizeName(name);
-                    if (!normalized) return;
-
-                    if (!mergedTeams.has(normalized)) {
-                        mergedTeams.set(normalized, {
-                            name,
-                            matchesPlayed: 0,
-                            won: 0,
-                            lost: 0,
-                            tied: 0,
-                            netRunRate: "+0.000",
-                            points: 0
-                        });
-                    }
-                });
+                addRegisteredTeams(registeredTeams);
+                addRegisteredTeams(squadTeams);
 
                 const teamsArray = Array.from(mergedTeams.values());
                 teamsArray.sort((a, b) => {
@@ -624,9 +640,9 @@
                     return (parseFloat(b.netRunRate) || 0) - (parseFloat(a.netRunRate) || 0);
                 });
 
-                tbody.innerHTML = "";
+                targetBody.innerHTML = "";
                 if (teamsArray.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#ddd; padding: 20px;">No teams found in this tournament yet.</td></tr>`;
+                    targetBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#ddd;padding:20px;">No teams found in this tournament yet.</td></tr>`;
                     return;
                 }
 
@@ -641,7 +657,6 @@
                         String(team.netRunRate || "+0.000"),
                         String(team.points || 0)
                     ];
-
                     values.forEach((value, cellIndex) => {
                         const td = document.createElement('td');
                         td.textContent = value;
@@ -659,28 +674,19 @@
                         }
                         tr.appendChild(td);
                     });
-                    tbody.appendChild(tr);
+                    targetBody.appendChild(tr);
                 });
             };
 
-            const unsubscribeStandings = onValue(activePointsRef, (snapshot) => {
-                standingsData = snapshot.exists() ? (snapshot.val() || {}) : {};
-                renderPointsTable();
+            // Realtime listener: standings changes after a match and roster edits
+            // both redraw the same table without requiring a page refresh.
+            activePointsUnsubscribe = onValue(activePointsRef, (snapshot) => {
+                if (generation !== pointsListenerGeneration) return;
+                renderPointsTable(snapshot.exists() ? (snapshot.val() || {}) : {});
             }, (e) => {
-                console.error("Points table standings load error:", e);
+                console.error("Live points table load error:", e);
+                if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#ff4757;padding:20px;">Failed to load points table</td></tr>`;
             });
-
-            const unsubscribeHubTeams = onValue(mainHubRef, (snapshot) => {
-                hubTeamsData = snapshot.exists() ? (snapshot.val() || {}) : {};
-                renderPointsTable();
-            }, (e) => {
-                console.error("Tournament teams load error:", e);
-            });
-
-            activePointsUnsubscribe = () => {
-                unsubscribeStandings();
-                unsubscribeHubTeams();
-            };
         }
 
         // --- MASTER UI UPDATE FUNCTION ---
@@ -690,7 +696,7 @@
             currentTeamsValid = areTeamsConfigured(data);
             
             // 1. Setup Points Table Listener first so it always loads/updates
-            setupPointsTableListener(data.tournamentId);
+            setupPointsTableListener(data.tournamentId, data.tournamentOwnerUid);
 
             const squadScreen = document.getElementById('squadPresentation'); 
             const pointsScreen = document.getElementById('pointsTableOverlay');
@@ -900,6 +906,5 @@
     </script>
 </body>
 </html>
-
 
 
