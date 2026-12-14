@@ -412,6 +412,12 @@
             #matchSummaryOverlay .bgpl-footer { margin: 7px 9px 10px; }
         }
 
+
+        /* Remove the additional detailed scorecard block from Match Summary.
+           The compact batting/bowling summary and result footer remain visible. */
+        #matchSummaryOverlay #sum-detailed-stats {
+            display: none !important;
+        }
     </style>
 </head>
 <body>
