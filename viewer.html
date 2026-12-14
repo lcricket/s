@@ -308,7 +308,7 @@
     <!-- Firebase Scripts -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
+        import { getDatabase, ref, onValue, off } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-database.js";
 
         const firebaseConfig = {
           apiKey: "AIzaSyABphVo2kWvqHEkxWSsZuDvnyXk05XzX-0",
@@ -323,7 +323,8 @@
         const db = getDatabase(app);
 
         const urlParams = new URLSearchParams(window.location.search);
-        const currentMatchUser = urlParams.get('u');
+        const rawMatchUser = (urlParams.get('u') || '').trim();
+        const currentMatchUser = (!rawMatchUser || ['user','cricketer'].includes(rawMatchUser.toLowerCase())) ? 'cricketer' : rawMatchUser;
 
         if (!currentMatchUser) {
             document.getElementById('rateTargetDisplay').innerText = '\u26A0\uFE0F Error: No URL user.';
@@ -519,48 +520,77 @@
             return { crr, rrr };
         }
 
-        function loadPointsTable() {
-            if(!currentMatchUser) return;
-            onValue(ref(db, `live_matches/${currentMatchUser}/score/tournamentId`), (snap) => {
-                const tourId = snap.val();
-                if(tourId) {
-                    const pointsRef = ref(db, `live_matches/${currentMatchUser}/tournaments_data/${tourId}/teams/`);
-                    onValue(pointsRef, (snapshot) => {
-                        const teams = snapshot.val(); 
-                        const tbody = document.getElementById('pointsTablePopupBody'); 
-                        tbody.innerHTML = '';
-                        
-                        if(!teams) { 
-                            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Tournament data loading...</td></tr>`; 
-                            return; 
-                        }
+        let activePointsRef = null;
+        let activePointsCallback = null;
+        let activePointsPath = '';
+        let scoreMetaRef = null;
+        let scoreMetaCallback = null;
 
-                        let teamsArray = Object.keys(teams).map(key => teams[key]);
-                        teamsArray.sort((a, b) => {
-                            if ((b.points || 0) !== (a.points || 0)) {
-                                return (b.points || 0) - (a.points || 0);
-                            }
-                            return parseFloat(b.netRunRate || 0) - parseFloat(a.netRunRate || 0);
-                        });
-
-                        teamsArray.forEach((team, index) => {
-                            let tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td>${index + 1}</td>
-                                <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;">${team.name || 'Team'}</td>
-                                <td>${team.matchesPlayed || 0}</td>
-                                <td>${team.won || 0}</td>
-                                <td>${team.lost || 0}</td>
-                                <td style="color:#00d2ff; font-weight:600;">${team.netRunRate || '+0.000'}</td>
-                                <td style="font-weight:700; color:#00ff88;">${team.points || 0}</td>
-                            `;
-                            tbody.appendChild(tr);
-                        });
-                    });
-                }
+        function renderPointsTable(teams) {
+            const tbody = document.getElementById('pointsTablePopupBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!teams || typeof teams !== 'object') {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">Tournament data loading...</td></tr>`;
+                return;
+            }
+            const teamsArray = Object.keys(teams)
+                .filter(key => key !== '_processedMatches')
+                .map(key => teams[key])
+                .filter(team => team && typeof team === 'object' && team.name)
+                .sort((a, b) => (Number(b.points)||0) - (Number(a.points)||0) || (parseFloat(b.netRunRate)||0) - (parseFloat(a.netRunRate)||0));
+            if (!teamsArray.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No points recorded yet.</td></tr>`;
+                return;
+            }
+            teamsArray.forEach((team, index) => {
+                const tr = document.createElement('tr');
+                const cells = [index + 1, team.name || 'Team', Number(team.matchesPlayed)||0, Number(team.won)||0, Number(team.lost)||0, team.netRunRate || '+0.000', Number(team.points)||0];
+                cells.forEach((value, cellIndex) => {
+                    const td = document.createElement('td');
+                    td.textContent = value;
+                    if (cellIndex === 1) td.style.cssText = 'font-weight:700;text-align:left;padding-left:12px;color:#ffcc00;';
+                    if (cellIndex === 5) td.style.cssText = 'color:#00d2ff;font-weight:600;';
+                    if (cellIndex === 6) td.style.cssText = 'font-weight:700;color:#00ff88;';
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
             });
         }
-        
+
+        function loadPointsTable() {
+            if (!currentMatchUser) return;
+            scoreMetaRef = ref(db, `live_matches/${currentMatchUser}/score`);
+            scoreMetaCallback = (snap) => {
+                const score = snap.val() || {};
+                const tourId = score.tournamentId;
+                const ownerUid = score.tournamentOwnerUid;
+                const nextPointsPath = (tourId && ownerUid) ? `users/${ownerUid}/tournaments/${tourId}/standings/teams` : '';
+                if (nextPointsPath === activePointsPath && activePointsRef && activePointsCallback) return;
+                if (activePointsRef && activePointsCallback) {
+                    off(activePointsRef, 'value', activePointsCallback);
+                    activePointsRef = null;
+                    activePointsCallback = null;
+                }
+                activePointsPath = nextPointsPath;
+                if (!tourId || !ownerUid) {
+                    renderPointsTable(null);
+                    return;
+                }
+                // Controller and points page both write/read this UID-owned canonical standings node.
+                activePointsRef = ref(db, `users/${ownerUid}/tournaments/${tourId}/standings/teams`);
+                activePointsCallback = (pointsSnap) => renderPointsTable(pointsSnap.val() || {});
+                onValue(activePointsRef, activePointsCallback, (error) => {
+                    console.error('Points table listener failed:', error);
+                    renderPointsTable(null);
+                });
+            };
+            onValue(scoreMetaRef, scoreMetaCallback, (error) => {
+                console.error('Score metadata listener failed:', error);
+                renderPointsTable(null);
+            });
+        }
+
         loadPointsTable();
 
         function escapeHtml(value) {
@@ -708,7 +738,7 @@
                 summaryScreen.classList.add('active'); mainBoard.classList.add('hidden');
                 document.getElementById('sum-team-a-name').innerText = data.batTeamName || 'TEAM A';
                 document.getElementById('sum-team-b-name').innerText = data.bowlTeamName || 'TEAM B';
-                const matchPlayerStats = data.matchPlayerStats || {};
+                const matchPlayerStats = data.matchPlayerStats || data.postMatchSummary?.matchPlayerStats || {};
                 const teamAPlayers = parseSummarySquad(data.squad1Data);
                 const teamBPlayers = parseSummarySquad(data.squad2Data);
                 renderSummaryPerformance('sum-team-a-batting', teamAPlayers, matchPlayerStats, 'batting');
