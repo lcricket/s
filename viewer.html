@@ -137,26 +137,24 @@
         .summary-overlay.active .progression-container { transform: scale(1); }
         .worm-graph-box { background: rgba(0,0,0,0.7); border-radius: 15px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); height: 400px; text-shadow: none; position: relative; }
 
-        /* --- MATCH SUMMARY --- */
-        .summary-container { width: 85%; max-width: 850px; padding-bottom: 20px; transform: scale(0.9); transition: transform 0.5s ease; }
+        /* --- MATCH SUMMARY: Squad red theme --- */
+        .summary-container { width: 94%; max-width: 900px; max-height: none; overflow: visible; padding: 0 0 12px; transform: scale(.96); transition: transform .35s ease; border-radius: 16px; }
         .summary-overlay.active .summary-container { transform: scale(1); }
-        .summary-content { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        
-        .summary-team-banner { background: linear-gradient(90deg, rgba(211, 47, 47, 0.7), rgba(0, 0, 0, 0.5)); border-radius: 25px; padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255, 255, 255, 0.15); margin-bottom: 15px; }
-        .summary-team-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; color: #fff; }
-        .summary-score-text { font-family: 'Oswald', sans-serif; font-size: 26px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.5); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
-        
-        .summary-stats-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-        .summary-stat-card { display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.5); padding: 10px 20px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.05); }
-        .summary-stat-title { font-size: 13px; color: #eee; font-weight: 600; }
-        .summary-stat-val { font-size: 15px; color: #fff; font-weight: 700; }
-
-        .summary-over-box { background: rgba(0, 0, 0, 0.4); border-radius: 15px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); max-height: 250px; overflow-y: auto; }
-        .summary-over-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 13px; }
-        .summary-over-table th { color: #eee; padding: 5px 10px; font-weight: 600; text-align: center; }
-        .summary-over-table td { background: rgba(0, 0, 0, 0.5); padding: 8px 10px; text-align: center; }
-        .summary-over-table td:first-child { border-radius: 15px 0 0 15px; }
-        .summary-over-table td:last-child { border-radius: 0 15px 15px 0; }
+        .summary-heading { text-align:center; padding:14px 16px 10px; color:#fff; font-family:'Oswald',sans-serif; font-size:26px; font-weight:800; letter-spacing:1px; text-transform:uppercase; background:linear-gradient(90deg,#8e1010,#d32f2f,#761010); border-bottom:1px solid rgba(255,255,255,.18); }
+        .summary-subheading { text-align:center; padding:5px 10px 9px; color:#ffcc00; font-size:12px; font-weight:700; letter-spacing:.8px; background:rgba(0,0,0,.25); }
+        .summary-content { padding:12px; display:grid; grid-template-columns:1fr; gap:14px; }
+        .summary-team-panel { overflow:hidden; border-radius:12px; background:rgba(0,0,0,.38); border:1px solid rgba(255,255,255,.15); box-shadow:0 4px 14px rgba(0,0,0,.2); }
+        .summary-team-banner { background:linear-gradient(100deg,#a91616,#e53935 55%,#7f1010); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,.2); }
+        .summary-team-name { font-family:'Oswald',sans-serif; font-size:20px; font-weight:800; color:#fff; text-transform:uppercase; }
+        .summary-performance-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px; }
+        .summary-performance-block { min-width:0; }
+        .summary-section-label { padding:7px 9px; margin-bottom:6px; border-radius:6px; color:#ffdf75; font-family:'Oswald',sans-serif; font-size:13px; font-weight:700; text-transform:uppercase; background:linear-gradient(90deg,rgba(174,20,20,.8),rgba(70,10,10,.55)); border-left:3px solid #ffcc00; }
+        .summary-stat-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 9px; margin-bottom:5px; border-radius:6px; background:rgba(0,0,0,.48); border:1px solid rgba(255,255,255,.06); }
+        .summary-stat-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#eee; font-size:12px; font-weight:600; }
+        .summary-stat-val { flex-shrink:0; color:#fff; font-size:12px; font-weight:800; }
+        .summary-empty { color:#bbb; font-size:11px; padding:8px; text-align:center; }
+        .summary-result { margin:0 12px 8px; padding:10px; text-align:center; color:#ffdf75; font-weight:800; background:rgba(0,0,0,.55); border-radius:8px; }
+        @media(max-width:560px) { .summary-container{width:96%;max-height:none}.summary-heading{font-size:22px}.summary-content{padding:8px;gap:10px}.summary-performance-grid{gap:7px;padding:8px}.summary-team-name{font-size:17px}.summary-stat-row{padding:6px 7px}.summary-stat-title,.summary-stat-val{font-size:10px}.summary-section-label{font-size:11px;padding:6px} }
 
         /* --- EVENTS (Glass Animations - Opacity 0.35) --- */
         .event-overlay { z-index: 1000; }
@@ -228,43 +226,28 @@
         </div>
     </div>
 
-    <!-- Match Summary Overlay (Glass) -->
+    <!-- Match Summary Overlay: team-wise batting and bowling performance -->
     <div id="matchSummaryOverlay" class="summary-overlay">
         <div class="summary-container glass-panel">
-            <div class="glass-header">Match Summary & Progression</div>
+            <div class="summary-heading">MATCH SUMMARY</div>
+            <div class="summary-subheading" id="sum-match-subtitle">MATCH PERFORMANCE</div>
             <div class="summary-content">
-                <div>
-                    <div class="summary-team-banner">
-                        <div>
-                            <div id="sum-bat-team" class="summary-team-name">TEAM A</div>
-                            <div style="font-size: 13px; color: #ddd; margin-top: 2px;">Overs: <span id="sum-overs">0.0</span></div>
-                        </div>
-                        <div id="sum-score" class="summary-score-text">0/0</div>
+                <section class="summary-team-panel">
+                    <div class="summary-team-banner"><div id="sum-team-a-name" class="summary-team-name">TEAM A</div></div>
+                    <div class="summary-performance-grid">
+                        <div class="summary-performance-block"><div class="summary-section-label">Batting Performance</div><div id="sum-team-a-batting"><div class="summary-empty">No batting data yet</div></div></div>
+                        <div class="summary-performance-block"><div class="summary-section-label">Bowling Performance</div><div id="sum-team-a-bowling"><div class="summary-empty">No bowling data yet</div></div></div>
                     </div>
-                    <div class="summary-stats-grid">
-                        <div class="summary-stat-card"><div class="summary-stat-title">Striker</div><div id="sum-bat1" class="summary-stat-val">-- (0)</div></div>
-                        <div class="summary-stat-card"><div class="summary-stat-title">Non-Striker</div><div id="sum-bat2" class="summary-stat-val">-- (0)</div></div>
-                        <div class="summary-stat-card"><div class="summary-stat-title">Bowler</div><div id="sum-bowler" class="summary-stat-val">--</div></div>
+                </section>
+                <section class="summary-team-panel">
+                    <div class="summary-team-banner"><div id="sum-team-b-name" class="summary-team-name">TEAM B</div></div>
+                    <div class="summary-performance-grid">
+                        <div class="summary-performance-block"><div class="summary-section-label">Batting Performance</div><div id="sum-team-b-batting"><div class="summary-empty">No batting data yet</div></div></div>
+                        <div class="summary-performance-block"><div class="summary-section-label">Bowling Performance</div><div id="sum-team-b-bowling"><div class="summary-empty">No bowling data yet</div></div></div>
                     </div>
-                </div>
-                <div class="summary-over-box">
-                    <div style="font-family: 'Oswald', sans-serif; font-size: 16px; color: #fff; margin-bottom: 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px;">Over-by-Over Progression</div>
-                    <table class="summary-over-table">
-                        <thead><tr><th>Over</th><th>Total Runs</th><th>Wickets</th></tr></thead>
-                        <tbody id="overProgressTableBody"><tr><td colspan="3" style="text-align:center; color:#ddd;">Data will be shown after the over ends...</td></tr></tbody>
-                    </table>
-                </div>
+                </section>
             </div>
-        </div>
-    </div>
-
-    <!-- WORM GRAPH OVERLAY -->
-    <div id="progressionOverlay" class="summary-overlay">
-        <div class="progression-container glass-panel">
-            <div class="glass-header">Worm Graph Progression</div>
-            <div style="padding: 20px;">
-                <div class="worm-graph-box"><canvas id="wormChart"></canvas></div>
-            </div>
+            <div id="sum-result" class="summary-result" style="display:none;"></div>
         </div>
     </div>
 
@@ -338,7 +321,6 @@
         let lastTriggerId = 0;
         let eventQueue = [];
         let isEventPlaying = false;
-        let wormChartInstance = null;
 
         function enqueueEvent(eventData) {
             eventQueue.push(eventData);
@@ -569,79 +551,41 @@
         
         loadPointsTable();
 
-        function renderWormGraph(data) {
-            const canvas = document.getElementById('wormChart');
-            if (!canvas || typeof Chart === 'undefined') return;
-            const ctx = canvas.getContext('2d');
-            if (wormChartInstance) wormChartInstance.destroy();
+        function escapeHtml(value) {
+            return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[ch]));
+        }
 
-            const history = Array.isArray(data.overHistory) ? data.overHistory : [];
-            let labels = ['0'];
-            let currentRuns = [0];
-            let wicketMarks = [false];
-            let previousWickets = 0;
-            history.forEach(item => {
-                labels.push(String(item.over ?? labels.length));
-                currentRuns.push(Number(item.totalRuns) || 0);
-                const wickets = Number(item.totalWickets) || 0;
-                wicketMarks.push(wickets > previousWickets);
-                previousWickets = wickets;
-            });
+        function parseSummarySquad(raw) {
+            if (!raw) return [];
+            const lines = String(raw).split(/\r?\n/).map(v => v.trim()).filter(Boolean);
+            return lines.length > 1 ? lines.slice(1) : lines;
+        }
 
-            const datasets = [{
-                label: data.batTeamName || 'Batting Team', data: currentRuns,
-                borderColor: '#00ff88', backgroundColor: 'rgba(0,255,136,0.12)',
-                borderWidth: 3, tension: 0.35, fill: true, pointRadius: 3,
-                pointBackgroundColor: '#00ff88', isWicket: wicketMarks
-            }];
-
-            if (String(data.innings) === '2' && Array.isArray(data.firstInningsHistory) && data.firstInningsHistory.length) {
-                const firstHistory = data.firstInningsHistory;
-                const firstLabels = ['0', ...firstHistory.map(item => String(item.over ?? ''))];
-                const firstRuns = [0, ...firstHistory.map(item => Number(item.totalRuns) || 0)];
-                if (firstLabels.length > labels.length) labels = firstLabels;
-                datasets.unshift({
-                    label: data.bowlTeamName || 'First Innings', data: firstRuns,
-                    borderColor: '#00d2ff', backgroundColor: 'transparent',
-                    borderWidth: 3, borderDash: [6, 4], tension: 0.35,
-                    pointRadius: 3, pointBackgroundColor: '#00d2ff'
-                });
+        function renderSummaryPerformance(targetId, players, stats, kind) {
+            const target = document.getElementById(targetId);
+            if (!target) return;
+            const rows = players.map(name => ({ name, stat: stats[name] || {} }));
+            let selected;
+            if (kind === 'batting') {
+                selected = rows.filter(x => x.stat.batted || Number(x.stat.runs) > 0 || Number(x.stat.balls) > 0)
+                    .sort((a,b) => (Number(b.stat.runs)||0)-(Number(a.stat.runs)||0) || (Number(a.stat.balls)||0)-(Number(b.stat.balls)||0)).slice(0,4);
+            } else {
+                selected = rows.filter(x => Number(x.stat.wickets)>0 || Number(x.stat.runsConceded)>0 || String(x.stat.oversBowled || '0.0') !== '0.0')
+                    .sort((a,b) => (Number(b.stat.wickets)||0)-(Number(a.stat.wickets)||0) || (Number(a.stat.runsConceded)||0)-(Number(b.stat.runsConceded)||0)).slice(0,4);
             }
-
-            const wicketPlugin = {
-                id: 'wormWicketMarkers',
-                afterDatasetsDraw(chart) {
-                    const datasetIndex = chart.data.datasets.findIndex(ds => Array.isArray(ds.isWicket));
-                    if (datasetIndex < 0) return;
-                    const meta = chart.getDatasetMeta(datasetIndex);
-                    const ds = chart.data.datasets[datasetIndex];
-                    const c = chart.ctx;
-                    meta.data.forEach((point, index) => {
-                        if (ds.isWicket[index]) {
-                            c.save(); c.fillStyle = '#ff4757'; c.font = 'bold 16px Poppins, sans-serif';
-                            c.textAlign = 'center'; c.fillText('W', point.x, point.y - 13); c.restore();
-                        }
-                    });
-                }
-            };
-
-            wormChartInstance = new Chart(ctx, {
-                type: 'line', data: { labels, datasets }, plugins: [wicketPlugin],
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#fff', font: { family: 'Poppins' } } } },
-                    scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' }, title: { display: true, text: 'Overs Completed', color: '#ffcc00' } },
-                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' }, title: { display: true, text: 'Runs Scored', color: '#ffcc00' } }
-                    }
-                }
-            });
+            if (!selected.length) { target.innerHTML = '<div class="summary-empty">No performance data yet</div>'; return; }
+            target.innerHTML = selected.map(x => {
+                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} · ${x.stat.oversBowled || '0.0'}`;
+                return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
+            }).join('');
         }
 
         function updateUI(data) {
             if (!data) return;
             const squadScreen = document.getElementById('squadPresentation'); const pointsScreen = document.getElementById('pointsTableOverlay');
-            const summaryScreen = document.getElementById('matchSummaryOverlay'); const progressionScreen = document.getElementById('progressionOverlay'); const mainBoard = document.getElementById('mainScoreboard');
+            const summaryScreen = document.getElementById('matchSummaryOverlay'); const mainBoard = document.getElementById('mainScoreboard');
 
             if(data.showSquadsOnScreen) {
                 squadScreen.classList.add('active'); mainBoard.classList.add('hidden');
@@ -652,33 +596,21 @@
 
             if(data.showSummaryOnScreen) {
                 summaryScreen.classList.add('active'); mainBoard.classList.add('hidden');
-                document.getElementById('sum-bat-team').innerText = data.batTeamName || 'TEAM A';
-                document.getElementById('sum-score').innerHTML = `${data.runs}<span style="font-size: 20px; color:#ffcccc;">/${data.wickets}</span>`;
-                document.getElementById('sum-overs').innerText = data.overs;
-                
-                document.getElementById('sum-bat1').innerText = `${data.bat1Name || '--'} - ${data.bat1Runs || 0} (${data.bat1Balls || 0}b)`;
-                document.getElementById('sum-bat2').innerText = `${data.bat2Name || '--'} - ${data.bat2Runs || 0} (${data.bat2Balls || 0}b)`;
-                document.getElementById('sum-bowler').innerText = `${data.bowlerName || '--'} (${data.bowlerFig || '0-0'} - ${data.bowlerOvers || '0.0'}Ov)`;
-
-                const overTableBody = document.getElementById('overProgressTableBody'); overTableBody.innerHTML = '';
-                if(data.overHistory && data.overHistory.length > 0) {
-                    data.overHistory.forEach(item => {
-                        let row = document.createElement('tr'); row.style.borderBottom = "1px solid #333";
-                        row.innerHTML = `<td style="padding: 4px; font-weight: 700; color: #ffcc00;">Over ${item.over}</td><td style="text-align:center; padding: 4px; font-weight: 700;">${item.totalRuns}</td><td style="text-align:right; padding: 4px; color: #ff4757;">${item.totalWickets}</td>`;
-                        overTableBody.appendChild(row);
-                    });
-                } else overTableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#666; padding: 15px;">No over completed yet.</td></tr>`;
+                document.getElementById('sum-team-a-name').innerText = data.batTeamName || 'TEAM A';
+                document.getElementById('sum-team-b-name').innerText = data.bowlTeamName || 'TEAM B';
+                const matchPlayerStats = data.matchPlayerStats || {};
+                const teamAPlayers = parseSummarySquad(data.squad1Data);
+                const teamBPlayers = parseSummarySquad(data.squad2Data);
+                renderSummaryPerformance('sum-team-a-batting', teamAPlayers, matchPlayerStats, 'batting');
+                renderSummaryPerformance('sum-team-a-bowling', teamAPlayers, matchPlayerStats, 'bowling');
+                renderSummaryPerformance('sum-team-b-batting', teamBPlayers, matchPlayerStats, 'batting');
+                renderSummaryPerformance('sum-team-b-bowling', teamBPlayers, matchPlayerStats, 'bowling');
+                const resultBox = document.getElementById('sum-result');
+                if (data.matchEnded && (data.resultText || data.target)) { resultBox.style.display = 'block'; resultBox.innerText = data.resultText || data.target; }
+                else { resultBox.style.display = 'none'; resultBox.innerText = ''; }
             } else summaryScreen.classList.remove('active');
 
-            if (data.showProgressionOnScreen) {
-                progressionScreen.classList.add('active');
-                mainBoard.classList.add('hidden');
-                renderWormGraph(data);
-            } else {
-                progressionScreen.classList.remove('active');
-            }
-
-            if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen && !data.showProgressionOnScreen) {
+            if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
                 if (!document.getElementById('eventScreen').classList.contains('active') && !isEventPlaying) {
                     mainBoard.classList.remove('hidden');
                 }
@@ -755,7 +687,7 @@
 
             if (data.triggerId && data.triggerId !== lastTriggerId && data.triggerEvent && data.triggerEvent !== "") {
                 lastTriggerId = data.triggerId;
-                if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen && !data.showProgressionOnScreen) {
+                if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
                     enqueueEvent({
                         type: data.triggerEvent, 
                         targetMsg: data.target, 
