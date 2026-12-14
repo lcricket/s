@@ -476,6 +476,114 @@
             }
         }
 
+    
+        /* FINAL 16:9 OUTPUT FIT â€” designed for a 1280x720 video canvas */
+        #matchSummaryOverlay {
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+        }
+
+        #matchSummaryOverlay .summary-container {
+            width: 86% !important;
+            max-width: 1080px !important;
+            max-height: 90% !important;
+            margin: 0 auto !important;
+            transform: scale(.88) !important;
+            transform-origin: center center !important;
+        }
+        #matchSummaryOverlay.active .summary-container {
+            transform: scale(.88) !important;
+        }
+
+        #matchSummaryOverlay .bgpl-summary-card {
+            width: 100% !important;
+            max-height: none !important;
+            box-sizing: border-box !important;
+        }
+
+        /* Reduce vertical height so both innings and result fit inside 720px */
+        #matchSummaryOverlay .bgpl-header {
+            padding: 8px 22px 7px !important;
+        }
+        #matchSummaryOverlay .bgpl-header h2 {
+            font-size: 27px !important;
+            line-height: 1.05 !important;
+        }
+        #matchSummaryOverlay .bgpl-header p {
+            margin-top: 2px !important;
+            font-size: 11px !important;
+            line-height: 1.15 !important;
+        }
+        #matchSummaryOverlay .bgpl-team-header {
+            min-height: 39px !important;
+            padding: 5px 15px !important;
+        }
+        #matchSummaryOverlay .bgpl-team-name {
+            font-size: 20px !important;
+        }
+        #matchSummaryOverlay .bgpl-overs {
+            font-size: 12px !important;
+        }
+        #matchSummaryOverlay .bgpl-score {
+            font-size: 24px !important;
+        }
+        #matchSummaryOverlay .bgpl-stats-container {
+            padding: 5px 17px 7px !important;
+            row-gap: 3px !important;
+            column-gap: 13px !important;
+        }
+        #matchSummaryOverlay .bgpl-player-name {
+            font-size: 14px !important;
+            line-height: 1.1 !important;
+        }
+        #matchSummaryOverlay .bgpl-score-box {
+            min-height: 29px !important;
+            padding: 2px 8px !important;
+        }
+        #matchSummaryOverlay .bgpl-score-box .main-val {
+            font-size: 16px !important;
+        }
+        #matchSummaryOverlay .bgpl-score-box .sub-val {
+            font-size: 12px !important;
+        }
+        #matchSummaryOverlay .bgpl-footer {
+            margin: 6px 15px 10px !important;
+            padding: 7px 10px !important;
+            font-size: 17px !important;
+            line-height: 1.15 !important;
+        }
+
+        /* Keep a sensible fit on smaller landscape screens too */
+        @media (max-width: 900px) {
+            #matchSummaryOverlay .summary-container {
+                width: 92% !important;
+                transform: scale(.84) !important;
+            }
+            #matchSummaryOverlay.active .summary-container {
+                transform: scale(.84) !important;
+            }
+            #matchSummaryOverlay .bgpl-stats-container {
+                grid-template-columns: minmax(0, 1.18fr) minmax(62px, .42fr)
+                                     minmax(0, 1.18fr) minmax(76px, .48fr) !important;
+                column-gap: 7px !important;
+            }
+        }
+        @media (max-height: 600px) {
+            #matchSummaryOverlay .summary-container {
+                transform: scale(.78) !important;
+            }
+            #matchSummaryOverlay.active .summary-container {
+                transform: scale(.78) !important;
+            }
+        }
+
     </style>
 </head>
 <body>
