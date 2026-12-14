@@ -117,10 +117,28 @@
         
         .bgpl-footer { background: rgba(0, 0, 0, 0.6); color: #ffcc00; text-align: center; padding: 12px; font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 700; margin: 10px 20px 20px 20px; border-radius: 8px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 1px; }
 
-        /* --- WORM GRAPH OVERLAY --- */
-        .progression-container { width: 90%; max-width: 850px; transform: scale(0.9); transition: transform 0.5s ease; padding-bottom: 20px; }
+        /* --- WORM GRAPH OVERLAY: MATCH THE SCOREBOARD GLASS THEME --- */
+        .progression-container {
+            width: 90%; max-width: 850px; transform: scale(0.9);
+            transition: transform 0.5s ease; padding-bottom: 20px;
+            background: rgba(11, 12, 42, 0.48);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.18);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.38);
+        }
         .summary-overlay.active .progression-container { transform: scale(1); }
-        .summary-over-box { background: rgba(0, 0, 0, 0.7); border-radius: 15px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); height: 400px; text-shadow: none; display: flex; justify-content: center; align-items: center;}
+        .progression-container .glass-header {
+            background: rgba(11, 12, 42, 0.42);
+            border-bottom: 1px solid rgba(255,255,255,0.14);
+        }
+        .summary-over-box {
+            background: rgba(11, 12, 42, 0.20);
+            backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+            border-radius: 15px; padding: 15px;
+            border: 1px solid rgba(255,255,255,0.14);
+            height: 400px; text-shadow: none;
+            display: flex; justify-content: center; align-items: center;
+        }
         
         /* Squad, Points and Events */
         .squad-board { width: 80%; max-width: 950px; transform: scale(0.9); transition: transform 0.5s ease; }
