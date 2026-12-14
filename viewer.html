@@ -418,6 +418,31 @@
         #matchSummaryOverlay #sum-detailed-stats {
             display: none !important;
         }
+    
+        /* Center the Match Summary with a comfortable video-frame margin */
+        #matchSummaryOverlay {
+            padding: 4.5vh 4.5vw !important;
+        }
+        #matchSummaryOverlay .summary-container {
+            width: 88% !important;
+            max-width: 1100px !important;
+            margin: auto;
+        }
+        #matchSummaryOverlay .bgpl-summary-card {
+            width: 100% !important;
+            max-height: 91vh;
+        }
+
+        @media (max-width: 700px) {
+            #matchSummaryOverlay {
+                padding: 3vh 3vw !important;
+            }
+            #matchSummaryOverlay .summary-container {
+                width: 94% !important;
+                max-width: none !important;
+            }
+        }
+
     </style>
 </head>
 <body>
