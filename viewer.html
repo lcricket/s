@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pro Live Scoreboard - Rich Stats</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -131,6 +132,11 @@
         .points-table td:first-child { border-radius: 20px 0 0 20px; border-left: 1px solid rgba(255,255,255,0.05); }
         .points-table td:last-child { border-radius: 0 20px 20px 0; border-right: 1px solid rgba(255,255,255,0.05); }
 
+        /* --- WORM GRAPH OVERLAY --- */
+        .progression-container { width: 90%; max-width: 850px; transform: scale(0.9); transition: transform 0.5s ease; padding-bottom: 20px; }
+        .summary-overlay.active .progression-container { transform: scale(1); }
+        .worm-graph-box { background: rgba(0,0,0,0.7); border-radius: 15px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); height: 400px; text-shadow: none; position: relative; }
+
         /* --- MATCH SUMMARY --- */
         .summary-container { width: 85%; max-width: 850px; padding-bottom: 20px; transform: scale(0.9); transition: transform 0.5s ease; }
         .summary-overlay.active .summary-container { transform: scale(1); }
@@ -252,6 +258,16 @@
         </div>
     </div>
 
+    <!-- WORM GRAPH OVERLAY -->
+    <div id="progressionOverlay" class="summary-overlay">
+        <div class="progression-container glass-panel">
+            <div class="glass-header">Worm Graph Progression</div>
+            <div style="padding: 20px;">
+                <div class="worm-graph-box"><canvas id="wormChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Animation Event Screen (Glass Animations) -->
     <div id="eventScreen" class="event-overlay">
         <div id="eventText" class="event-text"></div>
@@ -322,6 +338,7 @@
         let lastTriggerId = 0;
         let eventQueue = [];
         let isEventPlaying = false;
+        let wormChartInstance = null;
 
         function enqueueEvent(eventData) {
             eventQueue.push(eventData);
@@ -552,10 +569,79 @@
         
         loadPointsTable();
 
+        function renderWormGraph(data) {
+            const canvas = document.getElementById('wormChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+            if (wormChartInstance) wormChartInstance.destroy();
+
+            const history = Array.isArray(data.overHistory) ? data.overHistory : [];
+            let labels = ['0'];
+            let currentRuns = [0];
+            let wicketMarks = [false];
+            let previousWickets = 0;
+            history.forEach(item => {
+                labels.push(String(item.over ?? labels.length));
+                currentRuns.push(Number(item.totalRuns) || 0);
+                const wickets = Number(item.totalWickets) || 0;
+                wicketMarks.push(wickets > previousWickets);
+                previousWickets = wickets;
+            });
+
+            const datasets = [{
+                label: data.batTeamName || 'Batting Team', data: currentRuns,
+                borderColor: '#00ff88', backgroundColor: 'rgba(0,255,136,0.12)',
+                borderWidth: 3, tension: 0.35, fill: true, pointRadius: 3,
+                pointBackgroundColor: '#00ff88', isWicket: wicketMarks
+            }];
+
+            if (String(data.innings) === '2' && Array.isArray(data.firstInningsHistory) && data.firstInningsHistory.length) {
+                const firstHistory = data.firstInningsHistory;
+                const firstLabels = ['0', ...firstHistory.map(item => String(item.over ?? ''))];
+                const firstRuns = [0, ...firstHistory.map(item => Number(item.totalRuns) || 0)];
+                if (firstLabels.length > labels.length) labels = firstLabels;
+                datasets.unshift({
+                    label: data.bowlTeamName || 'First Innings', data: firstRuns,
+                    borderColor: '#00d2ff', backgroundColor: 'transparent',
+                    borderWidth: 3, borderDash: [6, 4], tension: 0.35,
+                    pointRadius: 3, pointBackgroundColor: '#00d2ff'
+                });
+            }
+
+            const wicketPlugin = {
+                id: 'wormWicketMarkers',
+                afterDatasetsDraw(chart) {
+                    const datasetIndex = chart.data.datasets.findIndex(ds => Array.isArray(ds.isWicket));
+                    if (datasetIndex < 0) return;
+                    const meta = chart.getDatasetMeta(datasetIndex);
+                    const ds = chart.data.datasets[datasetIndex];
+                    const c = chart.ctx;
+                    meta.data.forEach((point, index) => {
+                        if (ds.isWicket[index]) {
+                            c.save(); c.fillStyle = '#ff4757'; c.font = 'bold 16px Poppins, sans-serif';
+                            c.textAlign = 'center'; c.fillText('W', point.x, point.y - 13); c.restore();
+                        }
+                    });
+                }
+            };
+
+            wormChartInstance = new Chart(ctx, {
+                type: 'line', data: { labels, datasets }, plugins: [wicketPlugin],
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff', font: { family: 'Poppins' } } } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' }, title: { display: true, text: 'Overs Completed', color: '#ffcc00' } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' }, title: { display: true, text: 'Runs Scored', color: '#ffcc00' } }
+                    }
+                }
+            });
+        }
+
         function updateUI(data) {
             if (!data) return;
             const squadScreen = document.getElementById('squadPresentation'); const pointsScreen = document.getElementById('pointsTableOverlay');
-            const summaryScreen = document.getElementById('matchSummaryOverlay'); const mainBoard = document.getElementById('mainScoreboard');
+            const summaryScreen = document.getElementById('matchSummaryOverlay'); const progressionScreen = document.getElementById('progressionOverlay'); const mainBoard = document.getElementById('mainScoreboard');
 
             if(data.showSquadsOnScreen) {
                 squadScreen.classList.add('active'); mainBoard.classList.add('hidden');
@@ -584,7 +670,15 @@
                 } else overTableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#666; padding: 15px;">No over completed yet.</td></tr>`;
             } else summaryScreen.classList.remove('active');
 
-            if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
+            if (data.showProgressionOnScreen) {
+                progressionScreen.classList.add('active');
+                mainBoard.classList.add('hidden');
+                renderWormGraph(data);
+            } else {
+                progressionScreen.classList.remove('active');
+            }
+
+            if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen && !data.showProgressionOnScreen) {
                 if (!document.getElementById('eventScreen').classList.contains('active') && !isEventPlaying) {
                     mainBoard.classList.remove('hidden');
                 }
@@ -661,7 +755,7 @@
 
             if (data.triggerId && data.triggerId !== lastTriggerId && data.triggerEvent && data.triggerEvent !== "") {
                 lastTriggerId = data.triggerId;
-                if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
+                if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen && !data.showProgressionOnScreen) {
                     enqueueEvent({
                         type: data.triggerEvent, 
                         targetMsg: data.target, 
