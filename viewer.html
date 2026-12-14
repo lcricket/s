@@ -144,17 +144,18 @@
         .summary-subheading { text-align:center; padding:5px 10px 9px; color:#ffcc00; font-size:12px; font-weight:700; letter-spacing:.8px; background:rgba(0,0,0,.25); }
         .summary-content { padding:12px; display:grid; grid-template-columns:1fr; gap:14px; }
         .summary-team-panel { overflow:hidden; border-radius:12px; background:rgba(0,0,0,.38); border:1px solid rgba(255,255,255,.15); box-shadow:0 4px 14px rgba(0,0,0,.2); }
-        .summary-team-banner { background:linear-gradient(100deg,#a91616,#e53935 55%,#7f1010); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,.2); }
+        .summary-team-banner { background:linear-gradient(100deg,#a91616,#e53935 55%,#7f1010); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,.2); }
         .summary-team-name { font-family:'Oswald',sans-serif; font-size:20px; font-weight:800; color:#fff; text-transform:uppercase; }
+        .summary-banner-labels { display:flex; align-items:center; justify-content:flex-end; gap:14px; min-width:0; }
+        .summary-section-label { color:#ffdf75; font-family:'Oswald',sans-serif; font-size:13px; font-weight:800; text-transform:uppercase; white-space:nowrap; }
         .summary-performance-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px; }
         .summary-performance-block { min-width:0; }
-        .summary-section-label { padding:7px 9px; margin-bottom:6px; border-radius:6px; color:#ffdf75; font-family:'Oswald',sans-serif; font-size:13px; font-weight:700; text-transform:uppercase; background:linear-gradient(90deg,rgba(174,20,20,.8),rgba(70,10,10,.55)); border-left:3px solid #ffcc00; }
         .summary-stat-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 9px; margin-bottom:5px; border-radius:6px; background:rgba(0,0,0,.48); border:1px solid rgba(255,255,255,.06); }
         .summary-stat-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#eee; font-size:12px; font-weight:600; }
         .summary-stat-val { flex-shrink:0; color:#fff; font-size:12px; font-weight:800; }
         .summary-empty { color:#bbb; font-size:11px; padding:8px; text-align:center; }
         .summary-result { margin:0 12px 8px; padding:10px; text-align:center; color:#ffdf75; font-weight:800; background:rgba(0,0,0,.55); border-radius:8px; }
-        @media(max-width:560px) { .summary-container{width:96%;max-height:none}.summary-heading{font-size:22px}.summary-content{padding:8px;gap:10px}.summary-performance-grid{gap:7px;padding:8px}.summary-team-name{font-size:17px}.summary-stat-row{padding:6px 7px}.summary-stat-title,.summary-stat-val{font-size:10px}.summary-section-label{font-size:11px;padding:6px} }
+        @media(max-width:560px) { .summary-container{width:96%;max-height:none}.summary-heading{font-size:22px}.summary-content{padding:8px;gap:10px}.summary-performance-grid{gap:7px;padding:8px}.summary-team-name{font-size:15px}.summary-banner-labels{gap:8px}.summary-section-label{font-size:10px}.summary-stat-row{padding:6px 7px}.summary-stat-title,.summary-stat-val{font-size:10px}.summary-section-label{font-size:11px;padding:6px} }
 
         /* --- EVENTS (Glass Animations - Opacity 0.35) --- */
         .event-overlay { z-index: 1000; }
@@ -233,21 +234,31 @@
             <div class="summary-subheading" id="sum-match-subtitle">MATCH PERFORMANCE</div>
             <div class="summary-content">
                 <section class="summary-team-panel">
-                    <div class="summary-team-banner"><div id="sum-team-a-name" class="summary-team-name">TEAM A</div></div>
+                    <div class="summary-team-banner"><div id="sum-team-a-name" class="summary-team-name">TEAM A</div><div class="summary-banner-labels"><span class="summary-section-label">Batting</span><span class="summary-section-label">Bowling</span></div></div>
                     <div class="summary-performance-grid">
-                        <div class="summary-performance-block"><div class="summary-section-label">Batting Performance</div><div id="sum-team-a-batting"><div class="summary-empty">No batting data yet</div></div></div>
-                        <div class="summary-performance-block"><div class="summary-section-label">Bowling Performance</div><div id="sum-team-a-bowling"><div class="summary-empty">No bowling data yet</div></div></div>
+                        <div class="summary-performance-block"><div id="sum-team-a-batting"><div class="summary-empty">No batting data yet</div></div></div>
+                        <div class="summary-performance-block"><div id="sum-team-a-bowling"><div class="summary-empty">No bowling data yet</div></div></div>
                     </div>
                 </section>
                 <section class="summary-team-panel">
-                    <div class="summary-team-banner"><div id="sum-team-b-name" class="summary-team-name">TEAM B</div></div>
+                    <div class="summary-team-banner"><div id="sum-team-b-name" class="summary-team-name">TEAM B</div><div class="summary-banner-labels"><span class="summary-section-label">Batting</span><span class="summary-section-label">Bowling</span></div></div>
                     <div class="summary-performance-grid">
-                        <div class="summary-performance-block"><div class="summary-section-label">Batting Performance</div><div id="sum-team-b-batting"><div class="summary-empty">No batting data yet</div></div></div>
-                        <div class="summary-performance-block"><div class="summary-section-label">Bowling Performance</div><div id="sum-team-b-bowling"><div class="summary-empty">No bowling data yet</div></div></div>
+                        <div class="summary-performance-block"><div id="sum-team-b-batting"><div class="summary-empty">No batting data yet</div></div></div>
+                        <div class="summary-performance-block"><div id="sum-team-b-bowling"><div class="summary-empty">No bowling data yet</div></div></div>
                     </div>
                 </section>
             </div>
             <div id="sum-result" class="summary-result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <!-- WORM GRAPH OVERLAY -->
+    <div id="progressionOverlay" class="summary-overlay">
+        <div class="progression-container glass-panel">
+            <div class="glass-header">Worm Graph Progression</div>
+            <div style="padding: 20px;">
+                <div class="worm-graph-box"><canvas id="wormChart"></canvas></div>
+            </div>
         </div>
     </div>
 
@@ -321,6 +332,7 @@
         let lastTriggerId = 0;
         let eventQueue = [];
         let isEventPlaying = false;
+        let wormChartInstance = null;
 
         function enqueueEvent(eventData) {
             eventQueue.push(eventData);
@@ -582,10 +594,108 @@
             }).join('');
         }
 
+        // --- CHART JS WORM GRAPH (WITH "W" FOR WICKETS) ---
+        function renderWormGraph(data) {
+            const ctx = document.getElementById('wormChart').getContext('2d');
+            if (wormChartInstance) { wormChartInstance.destroy(); }
+
+            let labels = ['0'];
+            let currentRuns = [0];
+            let isWicket = [false];
+
+            if (data.overHistory && data.overHistory.length > 0) {
+                let prevWickets = 0;
+                data.overHistory.forEach(item => {
+                    labels.push(item.over);
+                    currentRuns.push(item.totalRuns);
+                    if (item.totalWickets > prevWickets) {
+                        isWicket.push(true);
+                        prevWickets = item.totalWickets;
+                    } else { isWicket.push(false); }
+                });
+            }
+
+            let datasets = [{
+                label: data.batTeamName || 'Batting Team',
+                data: currentRuns,
+                borderColor: '#00ff88',
+                backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                isWicket: isWicket
+            }];
+
+            if (data.innings === "2" && data.firstInningsHistory) {
+                let firstRuns = [0, ...data.firstInningsHistory.map(item => parseInt(item.totalRuns))];
+                let firstLabels = ['0', ...data.firstInningsHistory.map(item => item.over)];
+                if (firstLabels.length > labels.length) labels = firstLabels;
+                datasets.unshift({
+                    label: data.bowlTeamName || 'Defending Team',
+                    data: firstRuns,
+                    borderColor: '#00d2ff',
+                    backgroundColor: 'transparent',
+                    borderWidth: 3,
+                    borderDash: [5, 5],
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                });
+            }
+
+            const drawWicketTextPlugin = {
+                id: 'drawWicketText',
+                afterDatasetsDraw(chart) {
+                    const { ctx } = chart;
+                    chart.data.datasets.forEach((dataset, i) => {
+                        if (dataset.isWicket) {
+                            const meta = chart.getDatasetMeta(i);
+                            meta.data.forEach((point, index) => {
+                                if (dataset.isWicket[index]) {
+                                    ctx.fillStyle = '#ff4757';
+                                    ctx.font = 'bold 18px Poppins, sans-serif';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+                                    ctx.fillText('W', point.x, point.y - 12); 
+                                }
+                            });
+                        }
+                    });
+                }
+            };
+
+            wormChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: { labels: labels, datasets: datasets },
+                plugins: [drawWicketTextPlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#fff', font: { family: 'Poppins', size: 14 } } } },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#ccc' },
+                            title: { display: true, text: 'Overs Completed', color: '#ffcc00' }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#ccc' },
+                            title: { display: true, text: 'Runs Scored', color: '#ffcc00' },
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+
         function updateUI(data) {
             if (!data) return;
             const squadScreen = document.getElementById('squadPresentation'); const pointsScreen = document.getElementById('pointsTableOverlay');
-            const summaryScreen = document.getElementById('matchSummaryOverlay'); const mainBoard = document.getElementById('mainScoreboard');
+            const summaryScreen = document.getElementById('matchSummaryOverlay'); const progressionScreen = document.getElementById('progressionOverlay'); const mainBoard = document.getElementById('mainScoreboard');
 
             if(data.showSquadsOnScreen) {
                 squadScreen.classList.add('active'); mainBoard.classList.add('hidden');
@@ -610,7 +720,15 @@
                 else { resultBox.style.display = 'none'; resultBox.innerText = ''; }
             } else summaryScreen.classList.remove('active');
 
-            if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
+            if (data.showProgressionOnScreen) {
+                progressionScreen.classList.add('active');
+                mainBoard.classList.add('hidden');
+                if (window.Chart && document.getElementById('wormChart')) renderWormGraph(data);
+            } else {
+                progressionScreen.classList.remove('active');
+            }
+
+            if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen && !data.showProgressionOnScreen) {
                 if (!document.getElementById('eventScreen').classList.contains('active') && !isEventPlaying) {
                     mainBoard.classList.remove('hidden');
                 }
@@ -687,7 +805,7 @@
 
             if (data.triggerId && data.triggerId !== lastTriggerId && data.triggerEvent && data.triggerEvent !== "") {
                 lastTriggerId = data.triggerId;
-                if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
+                if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen && !data.showProgressionOnScreen) {
                     enqueueEvent({
                         type: data.triggerEvent, 
                         targetMsg: data.target, 
