@@ -117,6 +117,55 @@
         
         .bgpl-footer { background: rgba(0, 0, 0, 0.6); color: #ffcc00; text-align: center; padding: 12px; font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 700; margin: 10px 20px 20px 20px; border-radius: 8px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.1); letter-spacing: 1px; }
 
+        /* Detailed scorecard: clean scoreboard-matched presentation */
+        #sum-detailed-stats {
+            margin: 14px 16px 18px; padding: 14px !important;
+            color: #f4f6ff !important; text-align: left;
+            font-size: 12px; background: rgba(11,12,42,0.34) !important;
+            border: 1px solid rgba(255,255,255,0.14); border-radius: 10px;
+            box-sizing: border-box; text-shadow: none;
+        }
+        .scorecard-main-title {
+            display:flex; align-items:center; gap:10px; margin:0 0 12px;
+            padding:0 0 9px; color:#ffcc00; font:700 17px 'Oswald',sans-serif;
+            letter-spacing:1px; border-bottom:1px solid rgba(255,255,255,.18);
+        }
+        .scorecard-innings {
+            display: block; width: 100%; box-sizing: border-box;
+            margin: 12px 0; padding: 12px;
+            background: rgba(255,255,255,.055);
+            border:1px solid rgba(255,255,255,.13); border-radius:9px;
+            clear: both;
+        }
+        /* Keep Team A and Team B scorecards stacked vertically; never create a scroll area. */
+        #sum-detailed-stats { display: block; max-height: none !important; height: auto !important; overflow: visible !important; }
+        #sum-detailed-stats > .scorecard-innings { display: block !important; float: none !important; position: relative; }
+        .scorecard-table-wrap { width:100%; max-width:100%; overflow:visible !important; }
+        .scorecard-table { width:100%; table-layout:fixed; white-space:normal; }
+        .scorecard-table th, .scorecard-table td { overflow-wrap:anywhere; word-break:normal; }
+        .scorecard-team-title {
+            margin:0 0 10px; padding:7px 10px; color:#fff;
+            font:700 15px 'Oswald',sans-serif; letter-spacing:.5px;
+            background:linear-gradient(90deg,rgba(211,47,47,.58),rgba(11,12,42,.18));
+            border-left:3px solid #ffcc00; border-radius:4px;
+        }
+        .scorecard-subtitle {
+            margin:13px 0 6px; color:#ffcc00; font:700 12px 'Oswald',sans-serif;
+            letter-spacing:.7px; text-transform:uppercase;
+        }
+        .scorecard-table-wrap { width:100%; overflow:visible; border-radius:6px; }
+        .scorecard-table { width:100%; border-collapse:collapse; color:#f4f6ff; font-size:11px; white-space:normal; table-layout:fixed; }
+        .scorecard-table th {
+            padding:7px 6px; color:#dfe5ff; font-weight:700; text-align:center;
+            background:rgba(255,255,255,.09); border-bottom:1px solid rgba(255,255,255,.18);
+        }
+        .scorecard-table th:first-child,.scorecard-table td:first-child { text-align:left; }
+        .scorecard-table td { padding:7px 6px; text-align:center; border-bottom:1px solid rgba(255,255,255,.075); }
+        .scorecard-table tbody tr:nth-child(even) { background:rgba(255,255,255,.035); }
+        .scorecard-table tbody tr:last-child td { border-bottom:0; }
+        .scorecard-info-line { margin-top:6px; padding:8px 9px; line-height:1.65; color:#e7eaff; background:rgba(0,0,0,.16); border-radius:6px; overflow-wrap:anywhere; }
+        .scorecard-info-line b { color:#ffcc00; }
+
         /* --- WORM GRAPH OVERLAY: MATCH THE SCOREBOARD GLASS THEME --- */
         .progression-container {
             width: 90%; max-width: 850px; transform: scale(0.9);
@@ -242,8 +291,8 @@
                 </div>
                 <div class="bgpl-stats-container" id="t2-stats-grid"></div>
 
-                <div id="sum-detailed-stats" style="padding:14px;background:rgba(0,0,0,.82);color:#fff;text-align:left;max-height:none;overflow-y:visible;font-size:12px;">
-                    <div style="font-weight:800;font-size:15px;margin:8px 0;color:#ffd54a;">DETAILED SCORECARD</div>
+                <div id="sum-detailed-stats">
+                    <div class="scorecard-main-title">DETAILED SCORECARD</div>
                 </div>
                 <!-- Result Footer -->
                 <div class="bgpl-footer" id="sum-footer-msg">MATCH IN PROGRESS</div>
@@ -886,15 +935,15 @@
                 const detailed = document.getElementById('sum-detailed-stats');
                 const renderInnings = (team, batters, bowlers, extras, fow, fielders) => {
                     const e = extras || {};
-                    let html = `<section style="margin:10px 0;padding:10px;border:1px solid #555;border-radius:8px;"><h3 style="color:#ffd54a;margin:4px 0 8px;">${safe(team)} â€” Batting</h3>`;
-                    html += `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;color:#fff"><thead><tr><th align="left">Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
-                    (batters||[]).forEach(b=>{html+=`<tr><td>${safe(b.name)}${b.out?' (out)':'*'}</td><td align="center">${b.runs}</td><td align="center">${b.balls}</td><td align="center">${b.fours}</td><td align="center">${b.sixes}</td><td align="center">${b.sr}</td></tr>`;});
-                    html += `</tbody></table></div><h3 style="color:#ffd54a;margin:12px 0 6px;">Bowling</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;color:#fff"><thead><tr><th align="left">Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead><tbody>`;
-                    (bowlers||[]).forEach(b=>{html+=`<tr><td>${safe(b.name)}</td><td align="center">${safe(b.overs)}</td><td align="center">${b.maidens || 'â€”'}</td><td align="center">${b.runs}</td><td align="center">${b.wickets}</td><td align="center">${b.economy}</td></tr>`;});
-                    html += `</tbody></table></div><h3 style="color:#ffd54a;margin:12px 0 5px;">Extras: ${Number(e.wide||0)+Number(e.noBall||0)+Number(e.bye||0)+Number(e.legBye||0)+Number(e.penalty||0)}</h3><div>WD: ${e.wide||0} Â· NB: ${e.noBall||0} Â· B: ${e.bye||0} Â· LB: ${e.legBye||0} Â· Penalty: ${e.penalty||0}</div><div style="margin-top:6px"><b>Fielding:</b> ${(fielders||[]).map(x=>`${safe(x.name)} â€” C ${x.catches}, St ${x.stumpings}, RO ${x.runOuts}`).join(' Â· ') || 'No fielding dismissals recorded'}</div><h3 style="color:#ffd54a;margin:12px 0 5px;">Fall of Wickets</h3><div>${(fow||[]).length ? (fow||[]).map(w=>`${w.wicket}-${w.score} (${safe(w.player)}, ${safe(w.over)} ov, ${safe(w.dismissal)})`).join(' Â· ') : 'No wickets recorded'}</div></section>`;
+                    let html = `<section class="scorecard-innings"><h3 class="scorecard-team-title">${safe(team)} â€” BATTING</h3>`;
+                    html += `<div class="scorecard-table-wrap"><table class="scorecard-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
+                    (batters||[]).forEach(b=>{html+=`<tr><td>${safe(b.name)}${b.out?' (out)':'*'}</td><td>${b.runs}</td><td>${b.balls}</td><td>${b.fours}</td><td>${b.sixes}</td><td>${b.sr}</td></tr>`;});
+                    html += `</tbody></table></div><h3 class="scorecard-subtitle">Bowling</h3><div class="scorecard-table-wrap"><table class="scorecard-table"><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr></thead><tbody>`;
+                    (bowlers||[]).forEach(b=>{html+=`<tr><td>${safe(b.name)}</td><td>${safe(b.overs)}</td><td>${b.maidens || 'â€”'}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${b.economy}</td></tr>`;});
+                    html += `</tbody></table></div><h3 class="scorecard-subtitle">Extras: ${Number(e.wide||0)+Number(e.noBall||0)+Number(e.bye||0)+Number(e.legBye||0)+Number(e.penalty||0)}</h3><div class="scorecard-info-line">WD: ${e.wide||0} Â· NB: ${e.noBall||0} Â· B: ${e.bye||0} Â· LB: ${e.legBye||0} Â· Penalty: ${e.penalty||0}</div><div class="scorecard-info-line"><b>Fielding:</b> ${(fielders||[]).map(x=>`${safe(x.name)} â€” C ${x.catches}, St ${x.stumpings}, RO ${x.runOuts}`).join(' Â· ') || 'No fielding dismissals recorded'}</div><h3 class="scorecard-subtitle">Fall of Wickets</h3><div class="scorecard-info-line">${(fow||[]).length ? (fow||[]).map(w=>`${w.wicket}-${w.score} (${safe(w.player)}, ${safe(w.over)} ov, ${safe(w.dismissal)})`).join(' Â· ') : 'No wickets recorded'}</div></section>`;
                     return html;
                 };
-                detailed.innerHTML = `<div style="font-weight:800;font-size:15px;margin:8px 0;color:#ffd54a;">DETAILED SCORECARD</div>` +
+                detailed.innerHTML = `<div class="scorecard-main-title">DETAILED SCORECARD</div>` +
                     renderInnings(summary.team1Name, summary.team1Batters, summary.team1Bowlers, summary.team1Extras, summary.team1FOW, summary.team1Fielding) +
                     renderInnings(summary.team2Name, summary.team2Batters, summary.team2Bowlers, summary.team2Extras, summary.team2FOW, summary.team2Fielding);
 
