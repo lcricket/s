@@ -443,6 +443,39 @@
             }
         }
 
+    
+        /* Further reduce Match Summary size and increase all-side spacing */
+        #matchSummaryOverlay {
+            padding: 6vh 6vw !important;
+        }
+        #matchSummaryOverlay .summary-container {
+            width: 76% !important;
+            max-width: 980px !important;
+            margin: auto !important;
+            transform: scale(.94) !important;
+            transform-origin: center center !important;
+        }
+        #matchSummaryOverlay.active .summary-container {
+            transform: scale(.94) !important;
+        }
+        #matchSummaryOverlay .bgpl-summary-card {
+            max-height: 86vh !important;
+        }
+
+        @media (max-width: 700px) {
+            #matchSummaryOverlay {
+                padding: 5vh 5vw !important;
+            }
+            #matchSummaryOverlay .summary-container {
+                width: 84% !important;
+                max-width: none !important;
+                transform: scale(.96) !important;
+            }
+            #matchSummaryOverlay.active .summary-container {
+                transform: scale(.96) !important;
+            }
+        }
+
     </style>
 </head>
 <body>
