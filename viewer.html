@@ -44,7 +44,7 @@
         .batter-row.striker { font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 2px; padding-bottom: 1px;}
         .batter-row:not(.striker) { color: #a1a3cc; font-weight: 500; }
         .bat-name { display: inline-block; flex: 0 0 178px; width: 178px; min-width: 178px; overflow: visible; text-overflow: clip; white-space: nowrap; }
-        #disp-bat1-name.has-striker::after { content: " ðŸ"; display: inline; white-space: nowrap; }
+        #disp-bat1-name.has-striker::after { content: "\1F3CF"; display: inline-block; white-space: nowrap; font-family: "Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji", sans-serif !important; font-weight: 400; font-style: normal; line-height: 1; }
         .bat-stats { display: flex; flex: 0 0 112px; width: 112px; justify-content: flex-end; align-items: center; gap: 6px; margin-left: 4px; }
         .bat-stats .runs { font-weight: 700; font-size: 24px; text-align: right; color: #fff; line-height: 1; }
         .bat-stats .balls { font-size: 21px; color: #a1a3cc; line-height: 1; }
@@ -584,6 +584,19 @@
             }
         }
 
+    
+        /* Striker cricket-bat emoji: force an emoji-capable system font */
+        #disp-bat1-name.has-striker::after {
+            content: "\\1F3CF" !important;
+            font-family: "Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji", sans-serif !important;
+            font-size: 1em !important;
+            font-weight: 400 !important;
+            font-style: normal !important;
+            display: inline-block !important;
+            vertical-align: baseline !important;
+            margin-left: 5px !important;
+        }
+
     </style>
 </head>
 <body>
@@ -675,7 +688,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-                <span class="bat-name" id="disp-bat1-name">Batter 1 ðŸ</span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1</span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
