@@ -126,26 +126,26 @@
         .points-table td:first-child { border-radius: 20px 0 0 20px; border-left: 1px solid rgba(255,255,255,0.05); }
         .points-table td:last-child { border-radius: 0 20px 20px 0; border-right: 1px solid rgba(255,255,255,0.05); }
 
-        /* --- MATCH SUMMARY --- */
-        .summary-container { width: 85%; max-width: 850px; padding-bottom: 20px; transform: scale(0.9); transition: transform 0.5s ease; }
+        /* --- SIMPLE MATCH SUMMARY (uses the same red gradient as Squad theme) --- */
+        .summary-container { width: 88%; max-width: 1050px; max-height: calc(100vh - 40px); overflow-y: auto; padding: 0 0 12px; transform: scale(.94); transition: transform .35s ease; }
         .summary-overlay.active .summary-container { transform: scale(1); }
-        .summary-content { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        
-        .summary-team-banner { background: linear-gradient(90deg, rgba(211, 47, 47, 0.7), rgba(0, 0, 0, 0.5)); border-radius: 25px; padding: 12px 25px; display: flex; justify-content: space-between; align-items: center; border: 1px solid rgba(255, 255, 255, 0.15); margin-bottom: 15px; }
-        .summary-team-name { font-family: 'Oswald', sans-serif; font-size: 22px; font-weight: 700; color: #fff; }
-        .summary-score-text { font-family: 'Oswald', sans-serif; font-size: 26px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, 0.5); padding: 5px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
-        
-        .summary-stats-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-        .summary-stat-card { display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.5); padding: 10px 20px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.05); }
-        .summary-stat-title { font-size: 13px; color: #eee; font-weight: 600; }
-        .summary-stat-val { font-size: 15px; color: #fff; font-weight: 700; }
-
-        .summary-over-box { background: rgba(0, 0, 0, 0.4); border-radius: 15px; padding: 15px; border: 1px solid rgba(255,255,255,0.1); max-height: 250px; overflow-y: auto; }
-        .summary-over-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 13px; }
-        .summary-over-table th { color: #eee; padding: 5px 10px; font-weight: 600; text-align: center; }
-        .summary-over-table td { background: rgba(0, 0, 0, 0.5); padding: 8px 10px; text-align: center; }
-        .summary-over-table td:first-child { border-radius: 15px 0 0 15px; }
-        .summary-over-table td:last-child { border-radius: 0 15px 15px 0; }
+        .summary-container::-webkit-scrollbar { width: 4px; }
+        .summary-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 8px; }
+        .summary-heading { padding: 12px 18px 4px; font-family: 'Oswald', sans-serif; font-size: 27px; font-weight: 800; color: #fff; letter-spacing: .5px; }
+        .summary-subheading { padding: 0 20px 10px; font-size: 13px; font-weight: 600; color: #eee; text-transform: uppercase; }
+        .summary-content { padding: 8px 14px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .summary-team-panel { min-width: 0; }
+        .summary-team-banner { background: linear-gradient(90deg, rgba(211,47,47,.7), rgba(0,0,0,.3)); border-radius: 7px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.15); margin-bottom: 5px; }
+        .summary-team-name { font-family: 'Oswald', sans-serif; font-size: 19px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .summary-team-meta { font-size: 11px; color: #eee; white-space: nowrap; }
+        .summary-score-text { font-family: 'Oswald', sans-serif; font-size: 25px; font-weight: 700; color: #fff; white-space: nowrap; }
+        .summary-section-label { font-family: 'Oswald', sans-serif; font-size: 12px; font-weight: 700; color: #fff; padding: 5px 8px 2px; text-transform: uppercase; letter-spacing: .4px; }
+        .summary-stat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 31px; padding: 4px 9px; border-bottom: 1px solid rgba(255,255,255,.12); color: #fff; font-size: 13px; }
+        .summary-stat-row:last-child { border-bottom: 0; }
+        .summary-stat-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+        .summary-stat-val { flex-shrink: 0; background: rgba(211,47,47,.72); border-radius: 5px; padding: 3px 8px; font-family: 'Oswald', sans-serif; font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; }
+        .summary-result { margin: 2px 14px 0; padding: 10px 12px; border-radius: 6px; background: rgba(255,255,255,.88); color: #111; text-align: center; font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 800; text-transform: uppercase; }
+        @media (max-width: 700px) { .summary-container { width: 96%; } .summary-content { grid-template-columns: 1fr; gap: 10px; padding: 6px 10px 10px; } .summary-heading { font-size: 23px; } .summary-team-name { font-size: 17px; } }
 
         /* --- EVENTS (Glass Animations - Opacity 0.35) --- */
         .event-overlay { z-index: 1000; }
@@ -210,40 +210,41 @@
             <div class="glass-header">Tournament Points Table</div>
             <div class="points-table-wrapper">
                 <table class="points-table">
-                    <thead><tr><th>Pos</th><th style="text-align:left; padding-left:15px;">Team</th><th>P</th><th>W</th><th>L</th><th>NRR</th><th>Pts</th></tr></thead>
-                    <tbody id="pointsTablePopupBody"><tr><td colspan="7" style="text-align:center; color:#ddd;">Loading data...</td></tr></tbody>
+                    <thead><tr><th>Pos</th><th style="text-align:left; padding-left:15px;">Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>Pts</th><th>NRR</th></tr></thead>
+                    <tbody id="pointsTablePopupBody"><tr><td colspan="8" style="text-align:center; color:#ddd;">Loading data...</td></tr></tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Match Summary Overlay (Glass) -->
+    <!-- Simple Match Summary Overlay -->
     <div id="matchSummaryOverlay" class="summary-overlay">
         <div class="summary-container glass-panel">
-            <div class="glass-header">Match Summary & Progression</div>
+            <div class="summary-heading">MATCH SUMMARY</div>
+            <div class="summary-subheading" id="sum-match-subtitle">LIVE MATCH</div>
             <div class="summary-content">
-                <div>
+                <div class="summary-team-panel">
                     <div class="summary-team-banner">
-                        <div>
+                        <div style="min-width:0;">
                             <div id="sum-bat-team" class="summary-team-name">TEAM A</div>
-                            <div style="font-size: 13px; color: #ddd; margin-top: 2px;">Overs: <span id="sum-overs">0.0</span></div>
+                            <div class="summary-team-meta">OVERS <span id="sum-overs">0.0</span></div>
                         </div>
                         <div id="sum-score" class="summary-score-text">0/0</div>
                     </div>
-                    <div class="summary-stats-grid">
-                        <div class="summary-stat-card"><div class="summary-stat-title">Striker</div><div id="sum-bat1" class="summary-stat-val">-- (0)</div></div>
-                        <div class="summary-stat-card"><div class="summary-stat-title">Non-Striker</div><div id="sum-bat2" class="summary-stat-val">-- (0)</div></div>
-                        <div class="summary-stat-card"><div class="summary-stat-title">Bowler</div><div id="sum-bowler" class="summary-stat-val">--</div></div>
-                    </div>
+                    <div class="summary-section-label">Batting</div>
+                    <div class="summary-stat-row"><span id="sum-bat1-name" class="summary-stat-title">--</span><span id="sum-bat1" class="summary-stat-val">0 (0)</span></div>
+                    <div class="summary-stat-row"><span id="sum-bat2-name" class="summary-stat-title">--</span><span id="sum-bat2" class="summary-stat-val">0 (0)</span></div>
                 </div>
-                <div class="summary-over-box">
-                    <div style="font-family: 'Oswald', sans-serif; font-size: 16px; color: #fff; margin-bottom: 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px;">Over-by-Over Progression</div>
-                    <table class="summary-over-table">
-                        <thead><tr><th>Over</th><th>Total Runs</th><th>Wickets</th></tr></thead>
-                        <tbody id="overProgressTableBody"><tr><td colspan="3" style="text-align:center; color:#ddd;">Data will be shown after the over ends...</td></tr></tbody>
-                    </table>
+                <div class="summary-team-panel">
+                    <div class="summary-team-banner">
+                        <div id="sum-bowl-team" class="summary-team-name">TEAM B</div>
+                        <div class="summary-team-meta">BOWLING</div>
+                    </div>
+                    <div class="summary-section-label">Bowling</div>
+                    <div class="summary-stat-row"><span id="sum-bowler-name" class="summary-stat-title">--</span><span id="sum-bowler" class="summary-stat-val">0-0 Â· 0.0</span></div>
                 </div>
             </div>
+            <div id="sum-result" class="summary-result" style="display:none;"></div>
         </div>
     </div>
 
@@ -306,13 +307,23 @@
           projectId: "cricket-score-d187a",
           storageBucket: "cricket-score-d187a.firebasestorage.app",
           messagingSenderId: "782741896785",
-          appId: "1:782741896785:android:ca8c45a9120f7784928270"
+          appId: "1:782741896785:web:155f38932c066c60928270",
+          measurementId: "G-RHTTD9XFTJ"
         };
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
         const urlParams = new URLSearchParams(window.location.search);
-        const currentMatchUser = urlParams.get('u');
+        const rawMatchUser = (
+            urlParams.get('u') ||
+            localStorage.getItem('proCricketUsername') ||
+            ""
+        ).trim();
+        const currentMatchUser = (
+            !rawMatchUser ||
+            rawMatchUser.toLowerCase() === "user" ||
+            rawMatchUser.toLowerCase() === "cricketer"
+        ) ? "cricketer" : rawMatchUser;
 
         if (!currentMatchUser) {
             document.getElementById('targetText').innerText = "âš ï¸ Error: No URL user.";
@@ -473,52 +484,86 @@
             return { crr, rrr };
         }
 
-        function loadPointsTable() {
-            if(!currentMatchUser) return;
-            onValue(ref(db, `live_matches/${currentMatchUser}/score/tournamentId`), (snap) => {
-                const tourId = snap.val();
-                if(tourId) {
-                    const pointsRef = ref(db, `live_matches/${currentMatchUser}/tournaments_data/${tourId}/teams/`);
-                    onValue(pointsRef, (snapshot) => {
-                        const teams = snapshot.val(); 
-                        const tbody = document.getElementById('pointsTablePopupBody'); 
-                        tbody.innerHTML = '';
-                        
-                        if(!teams) { 
-                            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#888;">Tournament data loading...</td></tr>`; 
-                            return; 
-                        }
+        let activeStandingsPath = "";
+        let stopStandingsListener = null;
 
-                        let teamsArray = Object.keys(teams).map(key => teams[key]);
-                        teamsArray.sort((a, b) => {
-                            if ((b.points || 0) !== (a.points || 0)) {
-                                return (b.points || 0) - (a.points || 0);
-                            }
-                            return parseFloat(b.netRunRate || 0) - parseFloat(a.netRunRate || 0);
-                        });
+        function loadPointsTable(data) {
+            const tbody = document.getElementById('pointsTablePopupBody');
+            const ownerUid = data && data.tournamentOwnerUid;
+            const tourId = data && data.tournamentId;
 
-                        teamsArray.forEach((team, index) => {
-                            let tr = document.createElement('tr');
-                            tr.innerHTML = `
-                                <td>${index + 1}</td>
-                                <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;">${team.name || 'Team'}</td>
-                                <td>${team.matchesPlayed || 0}</td>
-                                <td>${team.won || 0}</td>
-                                <td>${team.lost || 0}</td>
-                                <td style="color:#00d2ff; font-weight:600;">${team.netRunRate || '+0.000'}</td>
-                                <td style="font-weight:700; color:#00ff88;">${team.points || 0}</td>
-                            `;
-                            tbody.appendChild(tr);
-                        });
-                    });
+            if (!ownerUid || !tourId || tourId === "null" || tourId === "undefined") {
+                if (stopStandingsListener) { stopStandingsListener(); stopStandingsListener = null; }
+                activeStandingsPath = "";
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ddd;">Tournament points table is not linked to this match.</td></tr>`;
+                return;
+            }
+
+            const standingsPath = `users/${ownerUid}/tournaments/${tourId}/standings/teams`;
+            if (standingsPath === activeStandingsPath) return;
+
+            if (stopStandingsListener) stopStandingsListener();
+            activeStandingsPath = standingsPath;
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ddd;">Loading tournament standings...</td></tr>`;
+
+            stopStandingsListener = onValue(ref(db, standingsPath), (snapshot) => {
+                const teams = snapshot.val();
+                tbody.innerHTML = '';
+
+                if (!teams) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ddd;">No points table data available yet.</td></tr>`;
+                    return;
                 }
+
+                const teamsArray = Object.entries(teams)
+                    .filter(([key, team]) => key !== "_processedMatches" && team && typeof team === "object" && team.name)
+                    .map(([key, team]) => ({ key, ...team }));
+
+                teamsArray.sort((a, b) => {
+                    const pointsDiff = (Number(b.points) || 0) - (Number(a.points) || 0);
+                    if (pointsDiff) return pointsDiff;
+                    const nrrDiff = (parseFloat(b.netRunRate) || 0) - (parseFloat(a.netRunRate) || 0);
+                    if (nrrDiff) return nrrDiff;
+                    return (Number(b.won) || 0) - (Number(a.won) || 0);
+                });
+
+                if (!teamsArray.length) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ddd;">No teams added to the points table.</td></tr>`;
+                    return;
+                }
+
+                teamsArray.forEach((team, index) => {
+                    const tr = document.createElement('tr');
+                    const logo = team.logo
+                        ? `<img src="${escapeHtml(team.logo)}" alt="" style="width:24px;height:24px;object-fit:contain;border-radius:50%;vertical-align:middle;margin-right:7px;">`
+                        : '';
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td style="font-weight:700; text-align:left; padding-left:12px; color:#ffcc00;">${logo}${escapeHtml(team.name || 'Team')}</td>
+                        <td>${Number(team.matchesPlayed) || 0}</td>
+                        <td>${Number(team.won) || 0}</td>
+                        <td>${Number(team.lost) || 0}</td>
+                        <td>${Number(team.tied) || 0}</td>
+                        <td style="color:#00ff88; font-weight:700;">${Number(team.points) || 0}</td>
+                        <td style="color:#00d2ff; font-weight:600;">${escapeHtml(team.netRunRate || '+0.000')}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }, (error) => {
+                console.error("Points table listener error:", error);
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#ff9999;">Unable to load points table. Check database read permissions.</td></tr>`;
             });
         }
-        
-        loadPointsTable();
+
+        function escapeHtml(value) {
+            return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[ch]));
+        }
 
         function updateUI(data) {
             if (!data) return;
+            loadPointsTable(data);
             const squadScreen = document.getElementById('squadPresentation'); const pointsScreen = document.getElementById('pointsTableOverlay');
             const summaryScreen = document.getElementById('matchSummaryOverlay'); const mainBoard = document.getElementById('mainScoreboard');
 
@@ -532,22 +577,26 @@
             if(data.showSummaryOnScreen) {
                 summaryScreen.classList.add('active'); mainBoard.classList.add('hidden');
                 document.getElementById('sum-bat-team').innerText = data.batTeamName || 'TEAM A';
-                document.getElementById('sum-score').innerHTML = `${data.runs}<span style="font-size: 20px; color:#ffcccc;">/${data.wickets}</span>`;
-                document.getElementById('sum-overs').innerText = data.overs;
-                
-                document.getElementById('sum-bat1').innerText = `${data.bat1Name || '--'} - ${data.bat1Runs || 0} (${data.bat1Balls || 0}b)`;
-                document.getElementById('sum-bat2').innerText = `${data.bat2Name || '--'} - ${data.bat2Runs || 0} (${data.bat2Balls || 0}b)`;
-                document.getElementById('sum-bowler').innerText = `${data.bowlerName || '--'} (${data.bowlerFig || '0-0'} - ${data.bowlerOvers || '0.0'}Ov)`;
-
-                const overTableBody = document.getElementById('overProgressTableBody'); overTableBody.innerHTML = '';
-                if(data.overHistory && data.overHistory.length > 0) {
-                    data.overHistory.forEach(item => {
-                        let row = document.createElement('tr'); row.style.borderBottom = "1px solid #333";
-                        row.innerHTML = `<td style="padding: 4px; font-weight: 700; color: #ffcc00;">Over ${item.over}</td><td style="text-align:center; padding: 4px; font-weight: 700;">${item.totalRuns}</td><td style="text-align:right; padding: 4px; color: #ff4757;">${item.totalWickets}</td>`;
-                        overTableBody.appendChild(row);
-                    });
-                } else overTableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#666; padding: 15px;">No over completed yet.</td></tr>`;
-            } else summaryScreen.classList.remove('active');
+                document.getElementById('sum-bowl-team').innerText = data.bowlTeamName || 'TEAM B';
+                document.getElementById('sum-score').innerText = `${data.runs || 0}/${data.wickets || 0}`;
+                document.getElementById('sum-overs').innerText = data.overs || '0.0';
+                document.getElementById('sum-bat1-name').innerText = data.bat1Name || '--';
+                document.getElementById('sum-bat1').innerText = `${data.bat1Runs || 0} (${data.bat1Balls || 0})`;
+                document.getElementById('sum-bat2-name').innerText = data.bat2Name || '--';
+                document.getElementById('sum-bat2').innerText = `${data.bat2Runs || 0} (${data.bat2Balls || 0})`;
+                document.getElementById('sum-bowler-name').innerText = data.bowlerName || '--';
+                document.getElementById('sum-bowler').innerText = `${data.bowlerFig || '0-0'} Â· ${data.bowlerOvers || '0.0'}`;
+                const resultBox = document.getElementById('sum-result');
+                if (data.matchEnded && (data.resultText || data.target)) {
+                    resultBox.style.display = 'block';
+                    resultBox.innerText = data.resultText || data.target;
+                } else {
+                    resultBox.style.display = 'none';
+                    resultBox.innerText = '';
+                }
+            } else {
+                summaryScreen.classList.remove('active');
+            }
 
             if (!data.showSquadsOnScreen && !data.showPointsTableOnScreen && !data.showSummaryOnScreen) {
                 if (!document.getElementById('eventScreen').classList.contains('active') && !isEventPlaying) {
@@ -652,9 +701,16 @@
         }
 
         if (currentMatchUser) {
-            onValue(ref(db, `live_matches/${currentMatchUser}/score`), (snapshot) => { 
-                const data = snapshot.val(); 
-                if (data) { updateUI(data); } 
+            onValue(ref(db, `live_matches/${currentMatchUser}/score`), (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    updateUI(data);
+                } else {
+                    document.getElementById('targetText').innerText = "Waiting for live match data...";
+                }
+            }, (error) => {
+                console.error("Live score listener error:", error);
+                document.getElementById('targetText').innerText = "Unable to load live score. Check database access.";
             });
         }
     </script>
