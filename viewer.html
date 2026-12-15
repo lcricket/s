@@ -46,8 +46,7 @@
         .batter-row.striker { font-weight: 700; color: #fff; }
         .batter-row:not(.striker) { color: #a1a3cc; font-weight: 500; }
         .bat-name { display: inline-block; max-width: 10ch; overflow: hidden; white-space: nowrap; min-width: 0; }
-        .striker-icon { display: inline-flex; width: 17px; height: 20px; align-items: center; justify-content: center; color: #fff; overflow: visible; }
-        .striker-icon svg { display: block; width: 17px; height: 20px; fill: #ffffff; }
+        .striker-icon { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; font-size: 17px; line-height: 1; font-family: "Noto Color Emoji", "Segoe UI Emoji", sans-serif; overflow: visible; }
         .striker-icon-placeholder { display: block; width: 17px; height: 20px; }
         .bat-stats { display: grid; grid-template-columns: 30px 32px; align-items: center; column-gap: 4px; margin-left: 0; }
         .bat-stats .runs { font-weight: 700; font-size: 20px; text-align: right; color: #fff; line-height: 1; }
@@ -67,6 +66,7 @@
             text-transform: uppercase; overflow-wrap: anywhere;
             transition: opacity 0.25s ease;
         }
+        .rate-target-display.projected-mode { color: #00e676; }
         .rate-target-display.target-mode { color: #ffcc00; } 
 
         .bowler-box { flex: 1 1 auto; display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding: 3px 10px; gap: 3px; overflow: hidden; min-width: 150px; }
@@ -284,7 +284,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" role="img" aria-label="Striker batting" title="Striker"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-35 12 12)" fill="currentColor"><rect x="9.2" y="1.5" width="5.6" height="7.5" rx="1.2"/><path d="M8 8.2h8v11.1c0 1.8-1.8 3.2-4 3.2s-4-1.4-4-3.2V8.2z"/><path d="M9.5 19.3h5" fill="none" stroke="#20242b" stroke-width=".8"/></g></svg></span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" role="img" aria-label="Striker batting" title="Striker">ðŸ</span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
@@ -483,14 +483,22 @@
         let rateTargetMessages = [];
         let rateTargetIndex = 0;
         let rateTargetTimer = null;
+        let lastProjectedOverShown = 0;
+        let projectedMessageUntil = 0;
+        let projectedMessageTimer = null;
+        let baseRateMessages = [];
 
         function showRateTargetMessage() {
             const display = document.getElementById('rateTargetDisplay');
             if (!display || rateTargetMessages.length === 0) return;
-            const message = rateTargetMessages[rateTargetIndex % rateTargetMessages.length];
+            const projectedMessage = Date.now() < projectedMessageUntil
+                ? rateTargetMessages.find(message => message.mode === 'projected')
+                : null;
+            const message = projectedMessage || rateTargetMessages[rateTargetIndex % rateTargetMessages.length];
             display.classList.toggle('target-mode', message.mode === 'target');
+            display.classList.toggle('projected-mode', message.mode === 'projected');
             display.innerText = message.text;
-            rateTargetIndex = (rateTargetIndex + 1) % rateTargetMessages.length;
+            if (!projectedMessage) rateTargetIndex = (rateTargetIndex + 1) % rateTargetMessages.length;
         }
 
         function setRateTargetMessages(messages) {
@@ -635,7 +643,7 @@
             }
             if (!selected.length) { target.innerHTML = '<div class="summary-empty">No performance data yet</div>'; return; }
             target.innerHTML = selected.map(x => {
-                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} · ${x.stat.oversBowled || '0.0'}`;
+                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} Â· ${x.stat.oversBowled || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
         }
@@ -650,7 +658,7 @@
             target.innerHTML = items.slice(0, 4).map(x => {
                 const value = kind === 'batting'
                     ? `${Number(x.runs)||0} (${Number(x.balls)||0})`
-                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} · ${x.overs || '0.0'}`;
+                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} Â· ${x.overs || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
             return true;
@@ -815,9 +823,39 @@
             const matchFinished = /Won|Tied|Ended/i.test(targetTextValue);
             const rates = calculateRunRates(currentRuns, data.overs, targetNum, totalOvers);
             const rateMessages = [];
+            if (matchFinished) {
+                projectedMessageUntil = 0;
+                if (projectedMessageTimer) clearTimeout(projectedMessageTimer);
+                projectedMessageTimer = null;
+            }
+            const overParts = String(data.overs || '0.0').split('.');
+            const completedOvers = parseInt(overParts[0], 10) || 0;
+            const ballsInOver = Math.min(5, parseInt(overParts[1], 10) || 0);
+            const ballsBowled = completedOvers * 6 + ballsInOver;
+            const isFirstInnings = String(data.innings || '1') === '1';
 
             if (!matchFinished) {
                 rateMessages.push({ text: `CRR: ${rates.crr}`, mode: 'crr' });
+
+                // First innings: show the projected total once when each over is completed.
+                if (isFirstInnings && ballsBowled > 0 && ballsBowled % 6 === 0 && completedOvers > lastProjectedOverShown) {
+                    lastProjectedOverShown = completedOvers;
+                    const projectedScore = Math.round((currentRuns / ballsBowled) * totalOvers * 6);
+                    projectedMessageUntil = Date.now() + 4000;
+                    rateTargetIndex = 0;
+                    if (projectedMessageTimer) clearTimeout(projectedMessageTimer);
+                    projectedMessageTimer = setTimeout(() => {
+                        projectedMessageUntil = 0;
+                        setRateTargetMessages(baseRateMessages);
+                    }, 4000);
+                    rateMessages.unshift({ text: `PROJECTED SCORE: ${projectedScore}`, mode: 'projected' });
+                } else if (isFirstInnings && Date.now() < projectedMessageUntil) {
+                    const projectedScore = ballsBowled > 0
+                        ? Math.round((currentRuns / ballsBowled) * totalOvers * 6)
+                        : 0;
+                    rateMessages.unshift({ text: `PROJECTED SCORE: ${projectedScore}`, mode: 'projected' });
+                }
+
                 if (targetNum > 0) {
                     const runsNeeded = Math.max(0, targetNum - currentRuns);
                     const parts = String(data.overs || '0.0').split('.');
@@ -833,6 +871,7 @@
             } else {
                 rateMessages.push({ text: targetTextValue, mode: 'target' });
             }
+            baseRateMessages = rateMessages.filter(message => message.mode !== 'projected');
             setRateTargetMessages(rateMessages);
 
             const overContainer = document.getElementById('overBallsContainer'); 
