@@ -38,8 +38,10 @@
         .score-box { display: flex; align-items: center; padding: 0 20px; font-family: 'Oswald', sans-serif; font-size: 33px; font-weight: 700; color: #f95e26; border-right: 1px solid rgba(255, 255, 255, 0.1); flex-shrink: 0; }
         .score-box .wickets { font-size: 33px; color: #f95e26; }
 
-        .batsmen-box { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; background: rgba(0,0,0,0.2); overflow: hidden; min-width: 150px; }
-        .batter-row { display: flex; justify-content: flex-start; align-items: center; gap: 5px; font-size: 18px; line-height: 1.1; padding: 0; min-width: 0; }
+        /* Keep the batsmen panel only as wide as the names + icon (striker only) + figures.
+           Any remaining scoreboard width is left for the rate/target and bowler panels. */
+        .batsmen-box { flex: 0 0 max-content; width: max-content; max-width: none; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; background: rgba(0,0,0,0.2); overflow: hidden; }
+        .batter-row { display: flex; width: max-content; max-width: 100%; justify-content: flex-start; align-items: center; gap: 5px; font-size: 18px; line-height: 1.1; padding: 0; min-width: 0; }
         .batter-row.striker { font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 2px; padding-bottom: 1px;}
         .batter-row:not(.striker) { color: #a1a3cc; font-weight: 500; }
         .bat-name { display: inline-block; max-width: 10ch; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
@@ -892,4 +894,7 @@
     </script>
 </body>
 </html>
+
+
+
 
