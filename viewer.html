@@ -43,6 +43,7 @@
         .batter-row.striker { font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 2px; padding-bottom: 1px;}
         .batter-row:not(.striker) { color: #a1a3cc; font-weight: 500; }
         .bat-name { display: inline-block; max-width: 10ch; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
+        .striker-icon { display: inline-block; flex: 0 0 auto; margin-left: -1px; color: #fff; }
         .bat-stats { display: flex; align-items: center; gap: 5px; margin-left: 0; flex: 0 0 auto; }
         .bat-stats .runs { font-weight: 700; font-size: 20px; text-align: right; color: #fff; line-height: 1; }
         .bat-stats .balls { font-size: 17px; color: #a1a3cc; line-height: 1; }
@@ -68,19 +69,19 @@
         .bowl-name { display: inline-block; max-width: 10ch; flex: 0 0 auto; font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.2px; line-height: 1; white-space: nowrap; overflow: hidden; }
         .bowl-stats { font-size: 14px; color: #a1a3cc; font-weight: 600; line-height: 1; white-space: nowrap; flex: 0 0 auto;}
 
-        .balls-container { width: 100%; min-width: 0; min-height: 20px; display: grid; grid-template-columns: repeat(var(--ball-columns, 6), minmax(0, 1fr)); grid-auto-rows: 18px; align-content: center; align-items: center; gap: 2px 3px; justify-content: stretch; flex: 0 0 auto; overflow: hidden; }
+        .balls-container { width: 100%; min-width: 0; min-height: 20px; display: grid; grid-template-columns: repeat(auto-fill, 18px); grid-auto-rows: 18px; grid-auto-flow: row; align-content: center; align-items: center; gap: 2px 3px; justify-content: start; flex: 0 0 auto; overflow: hidden; }
         .ball-circle { 
-            width: 100%; min-width: 0; height: 18px; box-sizing: border-box; border-radius: 10px; 
+            width: 18px; min-width: 18px; max-width: 18px; height: 18px; min-height: 18px; box-sizing: border-box; border-radius: 50%; 
             background: #1a1c4b; color: #fff; 
             display: flex; justify-content: center; align-items: center; 
-            font-size: clamp(8px, 1.05vw, 11px); font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.15); 
-            font-family: 'Oswald', sans-serif; line-height: 1; flex-shrink: 1; 
-            letter-spacing: -0.5px; white-space: nowrap; overflow: hidden; padding: 0 1px;
+            font-size: 10px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.15); 
+            font-family: 'Oswald', sans-serif; line-height: 1; flex-shrink: 0; 
+            letter-spacing: -0.5px; white-space: nowrap; overflow: hidden; padding: 0;
         }
         .ball-circle.four { background: #28a745; border-color: #28a745; } 
         .ball-circle.six { background: #007bff; border-color: #007bff; } 
         .ball-circle.wicket { background: #dc3545; border-color: #dc3545; } 
-        .ball-circle.extra { background: #ffc107; color: #000; border-color: #ffc107; font-size: 11px; }
+        .ball-circle.extra { background: #ffc107; color: #000; border-color: #ffc107; font-size: 8px; }
 
         /* =========================================
            GLASSMORPHISM OVERLAYS & ANIMATIONS (UPDATED OPACITY TO 0.35)
@@ -278,7 +279,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-                <span class="bat-name" id="disp-bat1-name">Batter 1 &#127951;</span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" aria-label="Striker">ðŸ</span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
@@ -628,7 +629,7 @@
             }
             if (!selected.length) { target.innerHTML = '<div class="summary-empty">No performance data yet</div>'; return; }
             target.innerHTML = selected.map(x => {
-                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} · ${x.stat.oversBowled || '0.0'}`;
+                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} Â· ${x.stat.oversBowled || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
         }
@@ -643,7 +644,7 @@
             target.innerHTML = items.slice(0, 4).map(x => {
                 const value = kind === 'batting'
                     ? `${Number(x.runs)||0} (${Number(x.balls)||0})`
-                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} · ${x.overs || '0.0'}`;
+                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} Â· ${x.overs || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
             return true;
@@ -849,16 +850,11 @@
                 });
             }
             overContainer.innerHTML = ballsHtml;
-            // Show every delivery from the current over in a fixed, non-scrollable area.
-            // Up to 8 balls use one row; additional deliveries wrap into two compact rows.
-            const ballCount = data.currentOverBalls && Array.isArray(data.currentOverBalls) ? data.currentOverBalls.length : 0;
-            const ballColumns = ballCount > 8 ? Math.ceil(ballCount / 2) : Math.max(ballCount, 1);
-            overContainer.style.setProperty('--ball-columns', ballColumns);
-            overContainer.style.gridTemplateRows = ballCount > 8 ? 'repeat(2, 18px)' : '18px';
+            // Fixed 18px circular delivery markers wrap automatically; no horizontal scrolling.
             
             // Keep scoreboard names compact so player details remain visible.
             const shortScoreName = (value) => Array.from(String(value || '--').trim()).slice(0, 10).join('');
-            document.getElementById('disp-bat1-name').innerText = `${shortScoreName(data.bat1Name)} \u{1F3CF}`; 
+            document.getElementById('disp-bat1-name').innerText = shortScoreName(data.bat1Name); 
             document.getElementById('disp-bat1-runs').innerText = data.bat1Runs || 0; 
             document.getElementById('disp-bat1-balls').innerText = `(${data.bat1Balls || 0})`;
 
@@ -896,5 +892,4 @@
     </script>
 </body>
 </html>
-
 
