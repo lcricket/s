@@ -40,15 +40,18 @@
 
         /* Keep the batsmen panel only as wide as the names + icon (striker only) + figures.
            Any remaining scoreboard width is left for the rate/target and bowler panels. */
-        .batsmen-box { flex: 0 0 max-content; width: max-content; max-width: none; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; background: rgba(0,0,0,0.2); overflow: hidden; }
-        .batter-row { display: flex; width: max-content; max-width: 100%; justify-content: flex-start; align-items: center; gap: 5px; font-size: 18px; line-height: 1.1; padding: 0; min-width: 0; }
-        .batter-row.striker { font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 2px; padding-bottom: 1px;}
+        /* Both batters share the same name/icon/stats columns, so runs and balls line up exactly. */
+        .batsmen-box { flex: 0 0 max-content; width: max-content; max-width: none; min-width: 0; display: grid; grid-template-columns: max-content 17px max-content; grid-auto-rows: min-content; row-gap: 3px; align-content: center; align-items: center; padding: 0 8px; background: rgba(0,0,0,0.2); overflow: hidden; }
+        .batter-row { display: contents; font-size: 18px; line-height: 1.1; }
+        .batter-row.striker { font-weight: 700; color: #fff; }
         .batter-row:not(.striker) { color: #a1a3cc; font-weight: 500; }
-        .bat-name { display: inline-block; max-width: 10ch; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
-        .striker-icon { display: inline-block; flex: 0 0 auto; margin-left: -1px; color: #fff; }
-        .bat-stats { display: flex; align-items: center; gap: 5px; margin-left: 0; flex: 0 0 auto; }
+        .bat-name { display: inline-block; max-width: 10ch; overflow: hidden; white-space: nowrap; min-width: 0; }
+        .striker-icon { display: inline-flex; width: 17px; height: 20px; align-items: center; justify-content: center; color: #fff; overflow: visible; }
+        .striker-icon svg { display: block; width: 17px; height: 20px; fill: #ffffff; }
+        .striker-icon-placeholder { display: block; width: 17px; height: 20px; }
+        .bat-stats { display: grid; grid-template-columns: 30px 32px; align-items: center; column-gap: 4px; margin-left: 0; }
         .bat-stats .runs { font-weight: 700; font-size: 20px; text-align: right; color: #fff; line-height: 1; }
-        .bat-stats .balls { font-size: 17px; color: #a1a3cc; line-height: 1; }
+        .bat-stats .balls { font-size: 17px; color: #a1a3cc; line-height: 1; text-align: left; }
 
         .rates-target-box {
             flex: 0 1 260px; min-width: 190px; max-width: 280px;
@@ -281,7 +284,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" aria-label="Striker">ðŸ</span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" role="img" aria-label="Striker batting" title="Striker"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="rotate(-35 12 12)" fill="currentColor"><rect x="9.2" y="1.5" width="5.6" height="7.5" rx="1.2"/><path d="M8 8.2h8v11.1c0 1.8-1.8 3.2-4 3.2s-4-1.4-4-3.2V8.2z"/><path d="M9.5 19.3h5" fill="none" stroke="#20242b" stroke-width=".8"/></g></svg></span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
@@ -289,6 +292,7 @@
             </div>
             <div class="batter-row">
                 <span class="bat-name" id="disp-bat2-name">Batter 2</span>
+                <span class="striker-icon-placeholder" aria-hidden="true"></span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat2-runs">0</span>
                     <span class="balls" id="disp-bat2-balls">(0)</span>
@@ -631,7 +635,7 @@
             }
             if (!selected.length) { target.innerHTML = '<div class="summary-empty">No performance data yet</div>'; return; }
             target.innerHTML = selected.map(x => {
-                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} Â· ${x.stat.oversBowled || '0.0'}`;
+                const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} · ${x.stat.oversBowled || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
         }
@@ -646,7 +650,7 @@
             target.innerHTML = items.slice(0, 4).map(x => {
                 const value = kind === 'batting'
                     ? `${Number(x.runs)||0} (${Number(x.balls)||0})`
-                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} Â· ${x.overs || '0.0'}`;
+                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} · ${x.overs || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
             return true;
@@ -894,7 +898,4 @@
     </script>
 </body>
 </html>
-
-
-
 
