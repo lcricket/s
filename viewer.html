@@ -608,13 +608,21 @@
         function renderSummaryPerformance(targetId, players, stats, kind) {
             const target = document.getElementById(targetId);
             if (!target) return;
-            const rows = players.map(name => ({ name, stat: stats[name] || {} }));
+            const normalizedStats = {};
+            Object.entries(stats || {}).forEach(([name, stat]) => {
+                const key = String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+                if (key) normalizedStats[key] = stat || {};
+            });
+            const rows = (players || []).map(name => {
+                const key = String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+                return { name: String(name || '').trim(), stat: normalizedStats[key] || {} };
+            }).filter(x => x.name);
             let selected;
             if (kind === 'batting') {
                 selected = rows.filter(x => x.stat.batted || Number(x.stat.runs) > 0 || Number(x.stat.balls) > 0)
                     .sort((a,b) => (Number(b.stat.runs)||0)-(Number(a.stat.runs)||0) || (Number(a.stat.balls)||0)-(Number(b.stat.balls)||0)).slice(0,4);
             } else {
-                selected = rows.filter(x => Number(x.stat.wickets)>0 || Number(x.stat.runsConceded)>0 || String(x.stat.oversBowled || '0.0') !== '0.0')
+                selected = rows.filter(x => Number(x.stat.wickets)>0 || Number(x.stat.runsConceded)>0 || Number(String(x.stat.oversBowled || '0.0').split('.')[0])>0 || Number(String(x.stat.oversBowled || '0.0').split('.')[1])>0)
                     .sort((a,b) => (Number(b.stat.wickets)||0)-(Number(a.stat.wickets)||0) || (Number(a.stat.runsConceded)||0)-(Number(b.stat.runsConceded)||0)).slice(0,4);
             }
             if (!selected.length) { target.innerHTML = '<div class="summary-empty">No performance data yet</div>'; return; }
@@ -622,6 +630,22 @@
                 const value = kind === 'batting' ? `${Number(x.stat.runs)||0} (${Number(x.stat.balls)||0})` : `${Number(x.stat.wickets)||0}-${Number(x.stat.runsConceded)||0} · ${x.stat.oversBowled || '0.0'}`;
                 return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
             }).join('');
+        }
+
+        // Prefer the Controller's already-built summary arrays. This avoids
+        // losing performance rows when squad display names differ from stat keys.
+        function renderSummaryArray(targetId, list, kind) {
+            const target = document.getElementById(targetId);
+            if (!target) return false;
+            const items = Array.isArray(list) ? list.filter(x => x && x.name) : [];
+            if (!items.length) return false;
+            target.innerHTML = items.slice(0, 4).map(x => {
+                const value = kind === 'batting'
+                    ? `${Number(x.runs)||0} (${Number(x.balls)||0})`
+                    : `${Number(x.wickets)||0}-${Number(x.runs)||0} · ${x.overs || '0.0'}`;
+                return `<div class="summary-stat-row"><span class="summary-stat-title">${escapeHtml(x.name)}</span><span class="summary-stat-val">${escapeHtml(value)}</span></div>`;
+            }).join('');
+            return true;
         }
 
         // --- CHART JS WORM GRAPH (WITH "W" FOR WICKETS) ---
@@ -736,15 +760,20 @@
 
             if(data.showSummaryOnScreen) {
                 summaryScreen.classList.add('active'); mainBoard.classList.add('hidden');
-                document.getElementById('sum-team-a-name').innerText = data.batTeamName || 'TEAM A';
-                document.getElementById('sum-team-b-name').innerText = data.bowlTeamName || 'TEAM B';
-                const matchPlayerStats = data.matchPlayerStats || data.postMatchSummary?.matchPlayerStats || {};
+                const postSummary = data.postMatchSummary || {};
+                document.getElementById('sum-team-a-name').innerText = postSummary.team1Name || data.batTeamName || 'TEAM A';
+                document.getElementById('sum-team-b-name').innerText = postSummary.team2Name || data.bowlTeamName || 'TEAM B';
+                const matchPlayerStats = data.matchPlayerStats || data.detailedStats || {};
                 const teamAPlayers = parseSummarySquad(data.squad1Data);
                 const teamBPlayers = parseSummarySquad(data.squad2Data);
-                renderSummaryPerformance('sum-team-a-batting', teamAPlayers, matchPlayerStats, 'batting');
-                renderSummaryPerformance('sum-team-a-bowling', teamAPlayers, matchPlayerStats, 'bowling');
-                renderSummaryPerformance('sum-team-b-batting', teamBPlayers, matchPlayerStats, 'batting');
-                renderSummaryPerformance('sum-team-b-bowling', teamBPlayers, matchPlayerStats, 'bowling');
+                const aBatDone = renderSummaryArray('sum-team-a-batting', postSummary.team1Batters, 'batting');
+                const aBowlDone = renderSummaryArray('sum-team-a-bowling', postSummary.team1Bowlers, 'bowling');
+                const bBatDone = renderSummaryArray('sum-team-b-batting', postSummary.team2Batters, 'batting');
+                const bBowlDone = renderSummaryArray('sum-team-b-bowling', postSummary.team2Bowlers, 'bowling');
+                if (!aBatDone) renderSummaryPerformance('sum-team-a-batting', teamAPlayers, matchPlayerStats, 'batting');
+                if (!aBowlDone) renderSummaryPerformance('sum-team-a-bowling', teamAPlayers, matchPlayerStats, 'bowling');
+                if (!bBatDone) renderSummaryPerformance('sum-team-b-batting', teamBPlayers, matchPlayerStats, 'batting');
+                if (!bBowlDone) renderSummaryPerformance('sum-team-b-bowling', teamBPlayers, matchPlayerStats, 'bowling');
                 const resultBox = document.getElementById('sum-result');
                 if (data.matchEnded && (data.resultText || data.target)) { resultBox.style.display = 'block'; resultBox.innerText = data.resultText || data.target; }
                 else { resultBox.style.display = 'none'; resultBox.innerText = ''; }
@@ -768,33 +797,48 @@
             document.getElementById('disp-score').innerHTML = `${data.runs}<span class="wickets">/${data.wickets}</span>`;
             document.getElementById('disp-overs').innerText = data.overs;
             
-            let currentRuns = parseInt(data.runs) || 0; 
-            let totalOvers = parseInt(data.totalOvers) || 10;
-            let targetNum = 0;
+            let currentRuns = parseInt(data.runs, 10) || 0;
+            let totalOvers = parseInt(data.totalOvers, 10) || 10;
+            const inningsNumber = parseInt(data.innings, 10) || 1;
             const targetTextValue = String(data.target || '');
-            const match = targetTextValue.match(/Target:\s*(\d+)/i);
-            if (match) targetNum = parseInt(match[1], 10) || 0;
+            let targetNum = 0;
+            // Controller stores the chase target as text ("Target: N").
+            // Also accept a numeric target and the saved first-innings score.
+            const targetMatch = targetTextValue.match(/Target\s*:\s*(\d+)/i);
+            if (targetMatch) targetNum = parseInt(targetMatch[1], 10) || 0;
+            else if (/^\s*\d+\s*$/.test(targetTextValue)) targetNum = parseInt(targetTextValue, 10) || 0;
+            if (inningsNumber === 2 && targetNum <= 0 && Number(data.firstInningsRuns) > 0) {
+                targetNum = Number(data.firstInningsRuns) + 1;
+            }
 
-            const matchFinished = /Won|Tied|Ended/i.test(targetTextValue);
+            const matchFinished = /Won|Tied|Ended/i.test(targetTextValue) || data.matchEnded === true;
             const rates = calculateRunRates(currentRuns, data.overs, targetNum, totalOvers);
             const rateMessages = [];
+            const overParts = String(data.overs || '0.0').split('.');
+            const completedOvers = Math.max(0, parseInt(overParts[0], 10) || 0);
+            const ballsInOver = Math.min(5, Math.max(0, parseInt(overParts[1], 10) || 0));
+            const ballsBowled = completedOvers * 6 + ballsInOver;
+            const ballsRemaining = Math.max(0, totalOvers * 6 - ballsBowled);
 
             if (!matchFinished) {
-                rateMessages.push({ text: `CRR: ${rates.crr}`, mode: 'crr' });
-                if (targetNum > 0) {
-                    const runsNeeded = Math.max(0, targetNum - currentRuns);
-                    const parts = String(data.overs || '0.0').split('.');
-                    const completedOvers = parseInt(parts[0], 10) || 0;
-                    const ballsInOver = Math.min(5, parseInt(parts[1], 10) || 0);
-                    const ballsBowled = completedOvers * 6 + ballsInOver;
-                    const ballsRemaining = Math.max(0, totalOvers * 6 - ballsBowled);
-                    const targetMessage = runsNeeded === 0
-                        ? `TARGET ${targetNum} | TARGET ACHIEVED`
-                        : `TARGET ${targetNum} | NEED ${runsNeeded} RUNS IN ${ballsRemaining} BALLS`;
-                    rateMessages.push({ text: targetMessage, mode: 'target' });
+                if (inningsNumber === 1) {
+                    rateMessages.push({ text: 'FIRST INNINGS GOING ON', mode: 'crr' });
+                    rateMessages.push({ text: `CURRENT RUN RATE: ${rates.crr}`, mode: 'crr' });
+                } else {
+                    rateMessages.push({ text: `CURRENT RUN RATE: ${rates.crr}`, mode: 'crr' });
+                    if (targetNum > 0) {
+                        const runsNeeded = Math.max(0, targetNum - currentRuns);
+                        const targetMessage = runsNeeded === 0
+                            ? `TARGET ${targetNum} | TARGET ACHIEVED`
+                            : `TARGET ${targetNum} | NEED ${runsNeeded} RUNS IN ${ballsRemaining} BALLS`;
+                        rateMessages.push({ text: targetMessage, mode: 'target' });
+                        rateMessages.push({ text: `REQUIRED RUN RATE: ${rates.rrr || '-'}`, mode: 'target' });
+                    } else {
+                        rateMessages.push({ text: 'SECOND INNINGS GOING ON', mode: 'target' });
+                    }
                 }
             } else {
-                rateMessages.push({ text: targetTextValue, mode: 'target' });
+                rateMessages.push({ text: targetTextValue || 'MATCH ENDED', mode: 'target' });
             }
             setRateTargetMessages(rateMessages);
 
