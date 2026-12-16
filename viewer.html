@@ -547,6 +547,11 @@
         let activePointsRef = null;
         let activePointsCallback = null;
         let activePointsPath = '';
+        let activeGroupTeamsRef = null;
+        let activeGroupTeamsCallback = null;
+        let activeGroupTeamsPath = '';
+        let cachedGroupTeams = {};
+        let cachedPointsData = {};
         let scoreMetaRef = null;
         let scoreMetaCallback = null;
 
@@ -564,7 +569,27 @@
                 .filter(key => key !== '_processedMatches')
                 .map(key => teams[key])
                 .filter(team => team && typeof team === 'object' && team.name)
-                .sort((a, b) => (Number(b.points)||0) - (Number(a.points)||0) || (parseFloat(b.netRunRate)||0) - (parseFloat(a.netRunRate)||0));
+                .map(team => {
+                    const registered = Object.values(cachedGroupTeams || {}).find(item => item && String(item.name || item.teamName || '').trim().toLowerCase() === String(team.name || '').trim().toLowerCase());
+                    return { ...team, group: (registered && registered.group) || team.group || '' };
+                });
+            const hasGroups = teamsArray.some(team => team.group);
+            const sortRows = rows => rows.sort((a, b) => (Number(b.points)||0) - (Number(a.points)||0) || (parseFloat(b.netRunRate)||0) - (parseFloat(a.netRunRate)||0));
+            if (hasGroups) {
+                const groupNames = [...new Set(teamsArray.map(team => team.group).filter(Boolean))].sort();
+                const grouped = groupNames.map(group => ({group, rows: sortRows(teamsArray.filter(team => team.group === group))}));
+                const unassigned = teamsArray.filter(team => !team.group);
+                const renderRows = rows => rows.forEach((team, index) => {
+                    const tr = document.createElement('tr');
+                    const cells = [index + 1, team.name || 'Team', Number(team.matchesPlayed)||0, Number(team.won)||0, Number(team.lost)||0, team.netRunRate || '+0.000', Number(team.points)||0];
+                    cells.forEach((value, cellIndex) => { const td = document.createElement('td'); td.textContent = value; if (cellIndex === 1) td.style.cssText = 'font-weight:700;text-align:left;padding-left:12px;color:#ffcc00;'; if (cellIndex === 5) td.style.cssText = 'color:#00d2ff;font-weight:600;'; if (cellIndex === 6) td.style.cssText = 'font-weight:700;color:#00ff88;'; tr.appendChild(td); });
+                    tbody.appendChild(tr);
+                });
+                grouped.forEach(section => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = `GROUP ${section.group}`; td.style.cssText = 'text-align:left;font-weight:800;color:#ffcc00;background:rgba(255,204,0,.12);letter-spacing:1px;'; tr.appendChild(td); tbody.appendChild(tr); renderRows(section.rows); });
+                if (unassigned.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = 'UNASSIGNED'; td.style.cssText = 'text-align:left;font-weight:800;color:#aaa;background:rgba(255,255,255,.06);'; tr.appendChild(td); tbody.appendChild(tr); renderRows(sortRows(unassigned)); }
+                return;
+            }
+            teamsArray.sort((a, b) => (Number(b.points)||0) - (Number(a.points)||0) || (parseFloat(b.netRunRate)||0) - (parseFloat(a.netRunRate)||0));
 
             if (!teamsArray.length) {
                 tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No points recorded yet.</td></tr>`;
@@ -596,6 +621,15 @@
                 const tourId = score.tournamentId;
                 const ownerUid = score.tournamentOwnerUid;
                 const nextPointsPath = (tourId && ownerUid) ? `users/${ownerUid}/tournaments/${tourId}/standings/teams` : '';
+                const nextGroupPath = (tourId && ownerUid) ? `users/${ownerUid}/tournaments/${tourId}/teams` : '';
+                if (nextGroupPath !== activeGroupTeamsPath) {
+                    if (activeGroupTeamsRef && activeGroupTeamsCallback) off(activeGroupTeamsRef, 'value', activeGroupTeamsCallback);
+                    activeGroupTeamsPath = nextGroupPath;
+                    activeGroupTeamsRef = nextGroupPath ? ref(db, nextGroupPath) : null;
+                    cachedGroupTeams = {};
+                    activeGroupTeamsCallback = activeGroupTeamsRef ? snap => { cachedGroupTeams = snap.val() || {}; renderPointsTable(cachedPointsData); } : null;
+                    if (activeGroupTeamsRef && activeGroupTeamsCallback) onValue(activeGroupTeamsRef, activeGroupTeamsCallback, error => console.error('Group teams listener failed:', error));
+                }
 
                 if (nextPointsPath === activePointsPath && activePointsRef && activePointsCallback) return;
 
@@ -614,7 +648,7 @@
 
                 // Controller and points page both write/read this UID-owned canonical standings node.
                 activePointsRef = ref(db, `users/${ownerUid}/tournaments/${tourId}/standings/teams`);
-                activePointsCallback = (pointsSnap) => renderPointsTable(pointsSnap.val() || {});
+                activePointsCallback = (pointsSnap) => { cachedPointsData = pointsSnap.val() || {}; renderPointsTable(cachedPointsData); };
 
                 onValue(activePointsRef, activePointsCallback, (error) => {
                     console.error('Points table listener failed:', error);
@@ -915,8 +949,7 @@
                 rateMessages.push({ text: `CRR: ${rates.crr}`, mode: 'crr' });
 
                 if (String(data.innings || '1') === '1') {
-                    const projectedScore = Math.round((parseFloat(rates.crr) || 0) * totalOvers);
-                    rateMessages.push({ text: `PROJECTED SCORE: ${projectedScore}`, mode: 'score' });
+                    rateMessages.push({ text: `SCORE: ${currentRuns}/${parseInt(data.wickets, 10) || 0}`, mode: 'score' });
                     rateMessages.push({ text: 'FIRST INNINGS GOING ON', mode: 'innings' });
                 }
 
@@ -1007,4 +1040,3 @@
     </script>
 </body>
 </html>
-
