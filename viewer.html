@@ -907,12 +907,17 @@
             const match = targetTextValue.match(/Target:\s*(\d+)/i);
             if (match) targetNum = parseInt(match[1], 10) || 0;
 
-            const matchFinished = /Won|Tied|Ended/i.test(targetTextValue);
+            const matchFinished = !!data.matchEnded || /(?:Won by|Tied|Match Ended|Ended Early)/i.test(targetTextValue);
             const rates = calculateRunRates(currentRuns, data.overs, targetNum, totalOvers);
             const rateMessages = [];
 
             if (!matchFinished) {
                 rateMessages.push({ text: `CRR: ${rates.crr}`, mode: 'crr' });
+
+                if (String(data.innings || '1') === '1') {
+                    rateMessages.push({ text: `SCORE: ${currentRuns}/${parseInt(data.wickets, 10) || 0}`, mode: 'score' });
+                    rateMessages.push({ text: 'FIRST INNINGS GOING ON', mode: 'innings' });
+                }
 
                 if (targetNum > 0) {
                     const runsNeeded = Math.max(0, targetNum - currentRuns);
@@ -1001,3 +1006,5 @@
     </script>
 </body>
 </html>
+
+
