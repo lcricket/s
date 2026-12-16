@@ -41,7 +41,7 @@
         .batter-row.striker { font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 2px; padding-bottom: 1px;}
         .batter-row:not(.striker) { color: #a1a3cc; font-weight: 500; }
         .bat-name { display: inline-block; max-width: 10ch; overflow: hidden; white-space: nowrap; flex: 0 0 auto; }
-        .striker-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-left: -1px; color: #fff; font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-size: 18px; line-height: 1; }
+        .striker-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-left: -1px; color: #fff; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 19px; line-height: 1; white-space: nowrap; unicode-bidi: isolate; }
         .bat-stats { display: flex; align-items: center; gap: 5px; margin-left: 0; flex: 0 0 auto; }
         .bat-stats .runs { font-weight: 700; font-size: 20px; text-align: right; color: #fff; line-height: 1; }
         .bat-stats .balls { font-size: 17px; color: #a1a3cc; line-height: 1; }
@@ -286,7 +286,7 @@
         </div>
         <div class="batsmen-box">
             <div class="batter-row striker">
-                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" role="img" aria-label="Striker batting">&#127951;</span>
+                <span class="bat-name" id="disp-bat1-name">Batter 1</span><span class="striker-icon" role="img" aria-label="Striker batting">&#x1F3CF;&#xFE0F;</span>
                 <div class="bat-stats">
                     <span class="runs" id="disp-bat1-runs">0</span>
                     <span class="balls" id="disp-bat1-balls">(0)</span>
@@ -683,12 +683,27 @@
         }
 
         // Prefer the Controller's already-built summary arrays.
-        function renderSummaryArray(targetId, list, kind) {
+        function renderSummaryArray(targetId, list, kind, teamSquad) {
             const target = document.getElementById(targetId);
-            if (!target) return false;
+            if (!target || !Array.isArray(list)) return false;
 
-            const items = Array.isArray(list) ? list.filter(x => x && x.name) : [];
-            if (!items.length) return false;
+            // Restrict each panel to its own squad. This prevents one team's
+            // performance rows from being repeated in the other team's panel.
+            const allowedNames = Array.isArray(teamSquad) && teamSquad.length
+                ? new Set(teamSquad.map(name => String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase()).filter(Boolean))
+                : null;
+
+            const items = list.filter(x => {
+                if (!x || !x.name) return false;
+                if (!allowedNames) return true;
+                const key = String(x.name).trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+                return allowedNames.has(key);
+            });
+
+            if (!items.length) {
+                target.innerHTML = '<div class="summary-empty">No performance data yet</div>';
+                return true;
+            }
 
             target.innerHTML = items.slice(0, 4).map(x => {
                 const value = kind === 'batting'
@@ -842,11 +857,14 @@
                 const teamAPlayers = parseSummarySquad(postSummary.team1Squad || data.squad1Data);
                 const teamBPlayers = parseSummarySquad(postSummary.team2Squad || data.squad2Data);
 
-                const aBatDone = renderSummaryArray('sum-team-a-batting', postSummary.team1Batters, 'batting');
-                const aBowlDone = renderSummaryArray('sum-team-a-bowling', postSummary.team1Bowlers, 'bowling');
-                const bBatDone = renderSummaryArray('sum-team-b-batting', postSummary.team2Batters, 'batting');
-                const bBowlDone = renderSummaryArray('sum-team-b-bowling', postSummary.team2Bowlers, 'bowling');
+                const aBatDone = renderSummaryArray('sum-team-a-batting', postSummary.team1Batters, 'batting', teamAPlayers);
+                const aBowlDone = renderSummaryArray('sum-team-a-bowling', postSummary.team1Bowlers, 'bowling', teamAPlayers);
+                const bBatDone = renderSummaryArray('sum-team-b-batting', postSummary.team2Batters, 'batting', teamBPlayers);
+                const bBowlDone = renderSummaryArray('sum-team-b-bowling', postSummary.team2Bowlers, 'bowling', teamBPlayers);
 
+                // Legacy-data fallback only when the Controller did not send
+                // that team's summary array. Never use it to overwrite an
+                // explicitly supplied (even empty) team-specific array.
                 if (!aBatDone) renderSummaryPerformance('sum-team-a-batting', teamAPlayers, matchPlayerStats, 'batting');
                 if (!aBowlDone) renderSummaryPerformance('sum-team-a-bowling', teamAPlayers, matchPlayerStats, 'bowling');
                 if (!bBatDone) renderSummaryPerformance('sum-team-b-batting', teamBPlayers, matchPlayerStats, 'batting');
