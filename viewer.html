@@ -915,7 +915,8 @@
                 rateMessages.push({ text: `CRR: ${rates.crr}`, mode: 'crr' });
 
                 if (String(data.innings || '1') === '1') {
-                    rateMessages.push({ text: `SCORE: ${currentRuns}/${parseInt(data.wickets, 10) || 0}`, mode: 'score' });
+                    const projectedScore = Math.round((parseFloat(rates.crr) || 0) * totalOvers);
+                    rateMessages.push({ text: `PROJECTED SCORE: ${projectedScore}`, mode: 'score' });
                     rateMessages.push({ text: 'FIRST INNINGS GOING ON', mode: 'innings' });
                 }
 
@@ -1006,5 +1007,4 @@
     </script>
 </body>
 </html>
-
 
