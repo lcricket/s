@@ -940,56 +940,66 @@
             const targetTextValue = String(data.target || '');
             const match = targetTextValue.match(/Target:\s*(\d+)/i);
             if (match) targetNum = parseInt(match[1], 10) || 0;
+            else if (Number.isFinite(Number(data.target)) && Number(data.target) > 0) targetNum = Number(data.target);
+            if (!targetNum && Number(data.firstInningsRuns) > 0) targetNum = Number(data.firstInningsRuns) + 1;
+            const inningsValue = String(data.innings ?? '1').trim().toLowerCase();
+            const isSecondInnings = inningsValue === '2' || inningsValue === '2nd' || inningsValue.includes('second') || inningsValue.includes('2nd');
 
             const matchFinished = !!data.matchEnded || /(?:Won by|Tied|Match Ended|Ended Early)/i.test(targetTextValue);
             const rates = calculateRunRates(currentRuns, data.overs, targetNum, totalOvers);
             const rateMessages = [];
-            const inningsNumber = String(data.innings || '1');
-            const oversText = String(data.overs || '0.0');
-            const oversParts = oversText.split('.');
-            const completedOvers = parseInt(oversParts[0], 10) || 0;
-            const ballsInOver = Math.min(5, parseInt(oversParts[1], 10) || 0);
-            const ballsBowled = completedOvers * 6 + ballsInOver;
-            const matchStarted = inningsNumber === '2' || currentRuns > 0 || (parseInt(data.wickets, 10) || 0) > 0 || ballsBowled > 0;
-
-            // Toss details are written by the Controller to the same live score record.
             const tossWinner = String(data.tossWinner || '').trim();
             const tossDecision = String(data.tossDecision || '').trim();
-            let tossMessage = '';
-            if (tossWinner && tossDecision) {
-                tossMessage = `${tossWinner} WON THE TOSS & ELECTED TO ${tossDecision.toUpperCase()}`;
-            } else {
-                const tossFromTarget = targetTextValue.match(/([^|]+?\s+won\s+toss\s*(?:&|and)\s*(?:chose|elected\s+to)\s*(?:bat|bowl))/i);
-                if (tossFromTarget) tossMessage = tossFromTarget[1].trim().toUpperCase();
-            }
+            const tossMessage = tossWinner && tossDecision
+                ? `${tossWinner} WON THE TOSS & ELECTED TO ${tossDecision.toUpperCase()}`
+                : '';
+            const oversValue = String(data.overs || '0.0').trim();
+            const matchStarted = oversValue !== '0.0' || currentRuns > 0 || (parseInt(data.wickets, 10) || 0) > 0 || isSecondInnings;
 
             if (!matchFinished) {
+                // Before the first delivery, show the toss result on the rate/target display.
+                // Once play starts, rotate it with the live match information.
                 if (!matchStarted) {
                     if (tossMessage) rateMessages.push({ text: tossMessage, mode: 'toss' });
-                    else rateMessages.push({ text: 'WAITING FOR TOSS RESULT', mode: 'toss' });
+                    else rateMessages.push({ text: 'WAITING FOR MATCH TO START', mode: 'innings' });
                 } else {
                     rateMessages.push({ text: `CRR: ${rates.crr}`, mode: 'crr' });
-                    const projectedScore = ballsBowled > 0
-                        ? Math.round((currentRuns / (ballsBowled / 6)) * totalOvers)
-                        : currentRuns;
-                    rateMessages.push({ text: `PROJECTED SCORE: ${projectedScore}`, mode: 'score' });
-                    rateMessages.push({
-                        text: inningsNumber === '2' ? 'SECOND INNINGS GOING ON' : 'FIRST INNINGS GOING ON',
-                        mode: 'innings'
-                    });
-                    if (tossMessage) rateMessages.push({ text: tossMessage, mode: 'toss' });
 
-                    if (targetNum > 0) {
-                        const runsNeeded = Math.max(0, targetNum - currentRuns);
-                        const ballsRemaining = Math.max(0, totalOvers * 6 - ballsBowled);
-                        const targetMessage = runsNeeded === 0
-                            ? `TARGET ${targetNum} | TARGET ACHIEVED`
-                            : `TARGET ${targetNum} | NEED ${runsNeeded} RUNS IN ${ballsRemaining} BALLS`;
-                        rateMessages.push({ text: targetMessage, mode: 'target' });
+                    if (!isSecondInnings) {
+                        const oversParts = String(data.overs || '0.0').split('.');
+                        const completedOvers = parseInt(oversParts[0], 10) || 0;
+                        const ballsInOver = Math.min(5, parseInt(oversParts[1], 10) || 0);
+                        const ballsBowled = completedOvers * 6 + ballsInOver;
+                        if (ballsBowled > 0) {
+                            const projectedScore = Math.round((currentRuns / ballsBowled) * 6 * totalOvers);
+                            rateMessages.push({ text: `PROJECTED SCORE: ${projectedScore}`, mode: 'score' });
+                        }
+                        rateMessages.push({ text: 'FIRST INNINGS GOING ON', mode: 'innings' });
+                    } else if (isSecondInnings) {
+                        // In the second innings, never show a projected score.
+                        // The target chase requirement is displayed instead below.
                     }
+
+                    if (tossMessage) rateMessages.push({ text: tossMessage, mode: 'toss' });
+                }
+
+                if (matchStarted && isSecondInnings && targetNum > 0) {
+                    const runsNeeded = Math.max(0, targetNum - currentRuns);
+                    const parts = String(data.overs || '0.0').split('.');
+                    const completedOvers = parseInt(parts[0], 10) || 0;
+                    const ballsInOver = Math.min(5, parseInt(parts[1], 10) || 0);
+                    const ballsBowled = completedOvers * 6 + ballsInOver;
+                    const ballsRemaining = Math.max(0, totalOvers * 6 - ballsBowled);
+
+                    const targetMessage = runsNeeded === 0
+                        ? `TARGET: ${targetNum} | TARGET ACHIEVED`
+                        : `TARGET: ${targetNum} | ${runsNeeded} RUNS NEEDED | ${ballsRemaining} BALLS LEFT`;
+
+                    // This replaces PROJECTED SCORE completely during the chase.
+                    rateMessages.push({ text: targetMessage, mode: 'target' });
                 }
             } else {
-                rateMessages.push({ text: targetTextValue || 'MATCH ENDED', mode: 'target' });
+                rateMessages.push({ text: targetTextValue, mode: 'target' });
             }
 
             setRateTargetMessages(rateMessages);
@@ -1061,5 +1071,3 @@
     </script>
 </body>
 </html>
-
-
