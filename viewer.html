@@ -195,11 +195,6 @@
         @keyframes animFreeHit { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         .animate-freehit { animation: animFreeHit 0.8s forwards; }
 
-        .color-retired { color: #ff5b6e; font-size: clamp(48px, 9vw, 112px); line-height: 1.05; text-shadow: 4px 4px 0 #000, 0 0 24px rgba(255, 75, 105, 0.75); }
-        .retired-player-name { display: block; margin-top: 18px; color: #ffffff; font-family: 'Oswald', sans-serif; font-size: clamp(25px, 4.2vw, 48px); font-weight: 700; letter-spacing: 1px; text-shadow: 2px 3px 5px #000; }
-        @keyframes animRetired { 0% { transform: scale(0.35) rotate(-8deg); opacity: 0; } 55% { transform: scale(1.12) rotate(2deg); opacity: 1; } 75% { transform: scale(0.96) rotate(0); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-        .animate-retired { animation: animRetired 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-
         .glass-animation-box {
             background: rgba(0, 0, 0, 0.35);
             backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
@@ -243,8 +238,8 @@
             <div class="glass-header">Tournament Points Table</div>
             <div class="points-table-wrapper">
                 <table class="points-table">
-                    <thead><tr><th>Pos</th><th style="text-align:left; padding-left:15px;">Team</th><th>P</th><th>W</th><th>L</th><th>NRR</th><th>Pts</th></tr></thead>
-                    <tbody id="pointsTablePopupBody"><tr><td colspan="7" style="text-align:center; color:#ddd;">Loading data...</td></tr></tbody>
+                    <thead><tr><th>Pos</th><th style="text-align:left; padding-left:15px;">Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NRR</th><th>Pts</th></tr></thead>
+                    <tbody id="pointsTablePopupBody"><tr><td colspan="8" style="text-align:center; color:#ddd;">Loading data...</td></tr></tbody>
                 </table>
             </div>
         </div>
@@ -391,11 +386,6 @@
             else if(type === 'SIX') { textEl.classList.add('color-six', 'animate-six'); textEl.innerText = '6'; }
             else if(type === 'OUT') { textEl.classList.add('color-out', 'animate-out'); textEl.innerText = 'OUT!'; }
             else if(type === 'FREE_HIT') { textEl.classList.add('color-freehit', 'animate-freehit'); textEl.innerText = 'FREE HIT!'; }
-            else if(type === 'RETIRED_HURT') {
-                textEl.classList.add('animate-retired');
-                textEl.innerHTML = `<div class="color-retired">RETIRED HURT</div><span class="retired-player-name">${escapeEventText(evt.playerName || 'PLAYER')}</span>`;
-                timeoutDuration = 5000;
-            }
             else if(type === 'OVER_END' || type === 'INNINGS_BREAK') {
                 let list = evt.overHistory || [];
                 let lastOverInfo = list.length > 0 ? list[list.length - 1] : { over: '1', totalRuns: '0', totalWickets: '0' };
@@ -583,7 +573,7 @@
             tbody.innerHTML = '';
 
             if (!teams || typeof teams !== 'object') {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">Tournament data loading...</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#888;">Tournament data loading...</td></tr>`;
                 return;
             }
 
@@ -603,8 +593,8 @@
                 const unassigned = teamsArray.filter(team => !team.group);
                 const renderRows = rows => rows.forEach((team, index) => {
                     const tr = document.createElement('tr');
-                    const cells = [index + 1, team.name || 'Team', Number(team.matchesPlayed)||0, Number(team.won)||0, Number(team.lost)||0, team.netRunRate || '+0.000', Number(team.points)||0];
-                    cells.forEach((value, cellIndex) => { const td = document.createElement('td'); td.textContent = value; if (cellIndex === 1) td.style.cssText = 'font-weight:700;text-align:left;padding-left:12px;color:#ffcc00;'; if (cellIndex === 5) td.style.cssText = 'color:#00d2ff;font-weight:600;'; if (cellIndex === 6) td.style.cssText = 'font-weight:700;color:#00ff88;'; tr.appendChild(td); });
+                    const cells = [index + 1, team.name || 'Team', Number(team.matchesPlayed)||0, Number(team.won)||0, Number(team.lost)||0, Number(team.tied)||0, team.netRunRate || '+0.000', Number(team.points)||0];
+                    cells.forEach((value, cellIndex) => { const td = document.createElement('td'); td.textContent = value; if (cellIndex === 1) td.style.cssText = 'font-weight:700;text-align:left;padding-left:12px;color:#ffcc00;'; if (cellIndex === 6) td.style.cssText = 'color:#00d2ff;font-weight:600;'; if (cellIndex === 7) td.style.cssText = 'font-weight:700;color:#00ff88;'; tr.appendChild(td); });
                     tbody.appendChild(tr);
                 });
                 grouped.forEach(section => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.textContent = `GROUP ${section.group}`; td.style.cssText = 'text-align:left;font-weight:800;color:#ffcc00;background:rgba(255,204,0,.12);letter-spacing:1px;'; tr.appendChild(td); tbody.appendChild(tr); renderRows(section.rows); });
@@ -614,20 +604,20 @@
             teamsArray.sort((a, b) => (Number(b.points)||0) - (Number(a.points)||0) || (parseFloat(b.netRunRate)||0) - (parseFloat(a.netRunRate)||0));
 
             if (!teamsArray.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#888;">No points recorded yet.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#888;">No points recorded yet.</td></tr>`;
                 return;
             }
 
             teamsArray.forEach((team, index) => {
                 const tr = document.createElement('tr');
-                const cells = [index + 1, team.name || 'Team', Number(team.matchesPlayed)||0, Number(team.won)||0, Number(team.lost)||0, team.netRunRate || '+0.000', Number(team.points)||0];
+                const cells = [index + 1, team.name || 'Team', Number(team.matchesPlayed)||0, Number(team.won)||0, Number(team.lost)||0, Number(team.tied)||0, team.netRunRate || '+0.000', Number(team.points)||0];
 
                 cells.forEach((value, cellIndex) => {
                     const td = document.createElement('td');
                     td.textContent = value;
                     if (cellIndex === 1) td.style.cssText = 'font-weight:700;text-align:left;padding-left:12px;color:#ffcc00;';
-                    if (cellIndex === 5) td.style.cssText = 'color:#00d2ff;font-weight:600;';
-                    if (cellIndex === 6) td.style.cssText = 'font-weight:700;color:#00ff88;';
+                    if (cellIndex === 6) td.style.cssText = 'color:#00d2ff;font-weight:600;';
+                    if (cellIndex === 7) td.style.cssText = 'font-weight:700;color:#00ff88;';
                     tr.appendChild(td);
                 });
                 tbody.appendChild(tr);
@@ -876,32 +866,8 @@
             });
         }
 
-        // Controller already publishes retiredHurtPlayers in its normal score payload.
-        // Track additions here so the Controller file and its existing logic stay untouched.
-        let lastRetiredHurtPlayers = null;
-
-        function escapeEventText(value) {
-            return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[ch]);
-        }
-
         function updateUI(data) {
             if (!data) return;
-
-            const retiredNow = Array.isArray(data.retiredHurtPlayers)
-                ? data.retiredHurtPlayers.map(name => String(name || '').trim()).filter(Boolean)
-                : [];
-            if (lastRetiredHurtPlayers === null) {
-                // Establish the initial state without replaying old retirements on page load.
-                lastRetiredHurtPlayers = new Set(retiredNow);
-            } else {
-                const previous = lastRetiredHurtPlayers;
-                retiredNow.forEach(playerName => {
-                    if (!previous.has(playerName)) enqueueEvent({ type: 'RETIRED_HURT', playerName });
-                });
-                lastRetiredHurtPlayers = new Set(retiredNow);
-            }
 
             const squadScreen = document.getElementById('squadPresentation');
             const pointsScreen = document.getElementById('pointsTableOverlay');
@@ -1135,6 +1101,4 @@
     </script>
 </body>
 </html>
-
-
 
